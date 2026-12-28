@@ -45,7 +45,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 
-import net.neoforged.neoforge.common.Tags;
+import com.simibubi.create.AllTags;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -85,7 +85,7 @@ public class HingedDoorBlock extends DoorBlock implements IWrenchable {
                                                        @NotNull Level level, @NotNull BlockPos pos,
                                                        @NotNull Player player, @NotNull InteractionHand hand,
                                                        @NotNull BlockHitResult hitResult) {
-        if (stack.is(Tags.Items.TOOLS_WRENCH)) {
+        if (stack.is(AllTags.AllItemTags.WRENCH.tag)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

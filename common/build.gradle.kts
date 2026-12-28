@@ -34,26 +34,41 @@ dependencies {
     // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
     // Do NOT use other classes from fabric loader
     modImplementation("net.fabricmc:fabric-loader:${"fabric_loader_version"()}")
-    // Compile against Create Fabric in common
-    // beware of differences across platforms!
-    // dependencies must also be pulled in to minimize problems, from remapping issues to compile errors.
-    // All dependencies except Flywheel and Registrate are NOT safe to use!
-    // Flywheel and Registrate must also be used carefully due to differences.
-    //modCompileOnly("com.simibubi.create:create-fabric:${"create_fabric_version"()}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}")
 
-    // Create and its dependencies
-    modImplementation("com.simibubi.create:create-${"minecraft_version"()}:${"create_neoforge_version"()}:slim") { isTransitive = false }
-    modImplementation("net.createmod.ponder:ponder-neoforge:${"ponder_version"()}+mc${"minecraft_version"()}")
-    modImplementation("com.tterrag.registrate:Registrate:${"registrate_neoforge_version"()}")
-    modCompileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${"minecraft_version"()}:${"flywheel_version"()}")
-    modRuntimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${"minecraft_version"()}:${"flywheel_version"()}")
+    // Create Refabricated and its dependencies
+    modImplementation("com.simibubi.create:create-fabric-${"minecraft_version"()}:${"create_fabric_version"()}")
+    modImplementation("net.createmod.ponder:Ponder-Fabric-${"minecraft_version"()}:${"ponder_version"()}")
 
-    // Needed for compiling
-    compileOnly("net.neoforged:neoforge:${"neoforge_version"()}")
+    listOf(
+        "accessors",
+        "base",
+        "blocks",
+        "client_events",
+        "common",
+        "conditions",
+        "config",
+        "core",
+        "data",
+        "entity",
+        "extensions",
+        "fluids",
+        "gui_utils",
+        "item_abilities",
+        "lazy_registration",
+        "level_events",
+        "mixin_extensions",
+        "model_loader",
+        "models",
+        "obj_loader",
+        "render_types",
+        "tags",
+    ).forEach { module ->
+        modImplementation("io.github.fabricators_of_create.Porting-Lib:$module:3.1.0-beta.54+1.21.1")
+    }
+    modImplementation("io.github.fabricators_of_create.Porting-Lib:transfer:3.1.0-beta.65+1.21.1")
+
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
-
-    // required for proper remapping and compiling
-    modCompileOnly("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}")
 
     modCompileOnly("de.maxhenkel.voicechat:voicechat-api:${"voicechat_api_version"()}")
     modCompileOnly("maven.modrinth:simple-voice-chat:fabric-${"voicechat_version"()}")

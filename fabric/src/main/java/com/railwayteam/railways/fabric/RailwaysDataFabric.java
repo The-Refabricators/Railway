@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2024 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -19,17 +19,20 @@
 package com.railwayteam.railways.fabric;
 
 import com.railwayteam.railways.Railways;
+import com.railwayteam.railways.RailwaysData;
+import com.railwayteam.railways.base.data.fabric.CompatTrackLootProvider;
 import com.railwayteam.railways.base.data.fabric.GeneratedEntriesProvider;
 import com.railwayteam.railways.compat.Mods;
 
 import io.github.fabricators_of_create.porting_lib.data.ExistingFileHelper;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.data.DataProvider;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 public class RailwaysDataFabric implements DataGeneratorEntrypoint {
     @Override
@@ -38,15 +41,18 @@ public class RailwaysDataFabric implements DataGeneratorEntrypoint {
         for (Mods mod : Mods.values())
             mod.assertForDataGen();
 
-        Path railwaysResources = Paths.get(System.getProperty(ExistingFileHelper.EXISTING_RESOURCES));
-        // fixme re-enable the existing file helper when porting lib's ResourcePackLoader.createPackForMod is fixed
-        ExistingFileHelper helper = new ExistingFileHelper(
-            Set.of(railwaysResources), Set.of("create"), false, null, null
-        );
+        ExistingFileHelper helper = ExistingFileHelper.withResourcesFromArg();
         FabricDataGenerator.Pack pack = gen.createPack();
+        RailwaysData.addRegistrateDataGenerators();
         Railways.registrate().setupDatagen(pack, helper);
-        Railways.gatherData(pack);
         pack.addProvider(GeneratedEntriesProvider::new);
+        pack.addProvider(CompatTrackLootProvider::new);
+        for (var providerFactory : RailwaysData.PROVIDERS) {
+            pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> {
+                DataProvider provider = providerFactory.apply(output, registries);
+                return provider;
+            });
+        }
     }
 
     @Override

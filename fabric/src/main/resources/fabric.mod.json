@@ -2,15 +2,17 @@
   "schemaVersion": 1,
   "id": "railways",
   "version": "${version}",
-  "name": "Create: Steam 'n' Rails",
-  "description": "Customization and extension of Create rail systems and steam system",
+  "name": "Create: Steam 'n' Rails Refabricated",
+  "description": "Unofficial Fabric 1.21.1 port of Create: Steam 'n' Rails 1.8.2 for Create Refabricated 6.0.0.0.",
   "authors": [
-    "The Railways Team"
+    "The Railways Team",
+    "The Refabricators"
   ],
   "contact": {
-    "sources": "https://github.com/Layers-of-Railways/Railway/"
+    "issues": "https://github.com/The-Refabricators/Railway/issues",
+    "sources": "https://github.com/The-Refabricators/Railway"
   },
-  "license": ["LGPL v3"],
+  "license": "LGPL-3.0-only",
   "icon": "assets/railways/icon.png",
   "environment": "*",
   "entrypoints": {
@@ -30,6 +32,7 @@
       "com.railwayteam.railways.fabric.EarlyRiser"
     ]
   },
+  "accessWidener": "railways.accesswidener",
   "mixins": [
     "railways.mixins.json",
     "railways-common.mixins.json"
@@ -38,14 +41,16 @@
     "minecraft": "${minecraft_version}",
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fabric_api_version}",
-    "create": "${create_fabric_version_range}"
+    "create": "${create_fabric_version_range}",
+    "java": ">=21"
   },
   "custom": {
     "modmenu": {
       "links": {
         "Modrinth": "https://modrinth.com/mod/create-steam-n-rails",
         "CurseForge": "https://curseforge.com/minecraft/mc-mods/create-steam-n-rails",
-        "Discord": "https://discord.gg/md78MGbEfK"
+        "Discord": "https://discord.gg/md78MGbEfK",
+        "GitHub": "https://github.com/The-Refabricators/Railway"
       }
     }
   }

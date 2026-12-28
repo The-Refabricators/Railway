@@ -18,7 +18,11 @@
 
 package com.railwayteam.railways.content.minecarts;
 
+import java.lang.reflect.Field;
+
 import org.jetbrains.annotations.NotNull;
+
+import com.simibubi.create.content.contraptions.minecart.capability.MinecartController;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
@@ -48,6 +52,26 @@ public abstract class MinecartBlock extends AbstractMinecart {
     @Override
     protected @NotNull Item getDropItem() {
         return content.getBlock().asItem();
+    }
+
+    private static final Field RAILWAYS_CONTROLLER_FIELD;
+
+    static {
+        try {
+            RAILWAYS_CONTROLLER_FIELD = AbstractMinecart.class.getDeclaredField("controller");
+            RAILWAYS_CONTROLLER_FIELD.setAccessible(true);
+        } catch (NoSuchFieldException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    @Override
+    public MinecartController create$getController() {
+        try {
+            return (MinecartController) RAILWAYS_CONTROLLER_FIELD.get(this);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
     }
 
   /*@Override

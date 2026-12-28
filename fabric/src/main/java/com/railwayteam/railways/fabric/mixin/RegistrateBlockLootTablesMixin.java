@@ -18,22 +18,25 @@
 
 package com.railwayteam.railways.fabric.mixin;
 
-import com.google.gson.JsonObject;
-import com.railwayteam.railways.util.FluidUtils;
-import com.simibubi.create.foundation.fluid.FluidHelper;
-
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// mods like KubeJS bypass the ProcessingRecipeSerializer implementation, so this is a backup demangler
-@Mixin(FluidHelper.class)
-public class FluidHelperMixin {
-    @Inject(method = "deserializeFluidStack", at = @At("HEAD"), remap = false)
-    private static void demangle(JsonObject json, CallbackInfoReturnable<FluidStack> cir) {
-        FluidUtils.demangleFluidAmount(json);
+import com.railwayteam.railways.compat.tracks.TrackCompatUtils;
+import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
+
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Compat track loot tables are emitted by CompatTrackLootProvider with Fabric
+ * mod-loaded conditions instead of Registrate's unconditional default table.
+ */
+@Mixin(value = RegistrateBlockLootTables.class, remap = false)
+public abstract class RegistrateBlockLootTablesMixin {
+    @Inject(method = "dropSelf", at = @At("HEAD"), cancellable = true, remap = true)
+    private void railways$skipCompatTrackDropSelf(Block block, CallbackInfo ci) {
+        if (TrackCompatUtils.isCompatTrackBlock(block))
+            ci.cancel();
     }
 }

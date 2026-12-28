@@ -171,7 +171,7 @@ public abstract class MixinTrain implements IOccupiedCouplers, IIndexedSchedule,
         return railways$occupiedCouplers;
     }
 
-    @Inject(method = "<init>(Ljava/util/UUID;Ljava/util/UUID;Lcom/simibubi/create/content/trains/graph/TrackGraph;Ljava/util/List;Ljava/util/List;ZLnet/minecraft/network/chat/Component;Lcom/simibubi/create/content/trains/entity/TrainIconType;I)V", at = @At("RETURN"))
+    @Inject(method = "<init>(Ljava/util/UUID;Ljava/util/UUID;Lcom/simibubi/create/content/trains/graph/TrackGraph;Ljava/util/List;Ljava/util/List;ZLnet/minecraft/network/chat/Component;Lcom/simibubi/create/content/trains/entity/TrainIconType;I)V", at = @At("RETURN"), remap = true)
     private void initCouplers(UUID id, UUID owner, TrackGraph graph, List<Carriage> carriages, List<Integer> carriageSpacing, boolean doubleEnded, Component name, TrainIconType icon, int mapColorIndex, CallbackInfo ci) {
         railways$occupiedCouplers = new HashSet<>();
     }
@@ -236,39 +236,21 @@ public abstract class MixinTrain implements IOccupiedCouplers, IIndexedSchedule,
         });
     }
 
-    @Inject(
-        method = {
-            //"lambda$backSignalListener$12", // FABRIC
-            "lambda$backSignalListener$18" // neoforge
-        },
-        at = @At("HEAD"),
-        cancellable = true
-    )
-    private void backCouplerListener(Double distance, Pair<TrackEdgePoint, Couple<TrackNode>> couple, CallbackInfoReturnable<Boolean> cir) {
-        if (couple.getFirst() instanceof TrackCoupler coupler) {
-            railways$occupiedCouplers.remove(coupler.getId());
-            cir.setReturnValue(false);
-        }
+    @Inject(method = "backSignalListener", at = @At("RETURN"), cancellable = true)
+    private void backCouplerListener(CallbackInfoReturnable<TravellingPoint.IEdgePointListener> cir) {
+        TravellingPoint.IEdgePointListener originalListener = cir.getReturnValue();
+        cir.setReturnValue((distance, couple) -> {
+            if (couple.getFirst() instanceof TrackCoupler coupler) {
+                railways$occupiedCouplers.remove(coupler.getId());
+                return false;
+            }
+            return originalListener.test(distance, couple);
+        });
     }
 
     @Inject(method = "collectInitiallyOccupiedSignalBlocks", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V", ordinal = 0))
     private void clearOccupiedCouplers(CallbackInfo ci) {
         railways$occupiedCouplers.clear();
-    }
-
-    @Inject(
-        method = {
-            //"lambda$collectInitiallyOccupiedSignalBlocks$20", // FABRIC
-            "lambda$collectInitiallyOccupiedSignalBlocks$26" // forge
-        },
-        at = @At("HEAD"),
-        cancellable = true
-    )
-    private void reAddOccupiedCouplers(MutableObject<UUID> prevGroup, Double distance, Pair<TrackEdgePoint, Couple<TrackNode>> couple, CallbackInfoReturnable<Boolean> cir) {
-        if (couple.getFirst() instanceof TrackCoupler coupler) {
-            railways$occupiedCouplers.add(coupler.getId());
-            cir.setReturnValue(false);
-        }
     }
 
     @Inject(method = "write", at = @At("RETURN"))

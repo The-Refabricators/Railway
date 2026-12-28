@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2024 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,31 +20,31 @@ package com.railwayteam.railways.content.fuel.tank;
 
 import com.railwayteam.railways.registry.fabric.CRBlockEntitiesImpl;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
+import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
+import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 public class FuelTankItem extends BlockItem {
-    // fabric: (https://github.com/Fabricators-of-Create/Create/issues/690) because of ordering differences, we need to delay connection by a tick when placing multiblocks with NBT.
-    // If the item has NBT, it needs to be applied to a controller. However, ordering is different on fabric.
-    // on forge, the block is placed, the data is set, and the tanks connect.
-    // on fabric, the block is placed, the tanks connect, and the data is set.
-    // However, now that the tank is not a controller, nothing happens.
-    // solution: hacky static state storage. If we're placing NBT, delay connection until next tick.
+    // fabric: (#690) because of ordering differences, we need to delay connection by a tick when placing multiblocks with NBT.
     @ApiStatus.Internal
     public static boolean IS_PLACING_NBT = false;
 
@@ -69,20 +69,23 @@ public class FuelTankItem extends BlockItem {
         MinecraftServer minecraftserver = level.getServer();
         if (minecraftserver == null)
             return false;
-        CompoundTag nbt = itemStack.getTagElement("BlockEntityTag");
-        if (nbt != null) {
+        CustomData blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (blockEntityData != null) {
+            CompoundTag nbt = blockEntityData.copyTag();
             nbt.remove("Luminosity");
             nbt.remove("Size");
             nbt.remove("Height");
             nbt.remove("Controller");
             nbt.remove("LastKnownPos");
             if (nbt.contains("TankContent")) {
-                FluidStack fluid = FluidStack.loadFluidStackFromNBT(nbt.getCompound("TankContent"));
+                FluidStack fluid = FluidStack.parseOptional(minecraftserver.registryAccess(), nbt.getCompound("TankContent"));
                 if (!fluid.isEmpty()) {
                     fluid.setAmount(Math.min(FuelTankBlockEntity.getCapacityMultiplier(), fluid.getAmount()));
-                    nbt.put("TankContent", fluid.writeToNBT(new CompoundTag()));
+                    nbt.put("TankContent", fluid.saveOptional(minecraftserver.registryAccess()));
                 }
             }
+            BlockEntity.addEntityType(nbt, ((IBE<?>) this.getBlock()).getBlockEntityType());
+            itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(nbt));
         }
         return super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
     }
@@ -105,6 +108,8 @@ public class FuelTankItem extends BlockItem {
 
         if (!FuelTankBlock.isTank(placedOnState))
             return;
+        if (SymmetryWandItem.presentInHotbar(player))
+            return;
         FuelTankBlockEntity tankAt = ConnectivityHandler.partAt(CRBlockEntitiesImpl.FUEL_TANK.get(), world, placedOnPos);
         if (tankAt == null)
             return;
@@ -120,7 +125,7 @@ public class FuelTankItem extends BlockItem {
         BlockPos startPos = face == Direction.DOWN ? controllerBE.getBlockPos()
             .below()
             : controllerBE.getBlockPos()
-            .above(controllerBE.height);
+                .above(controllerBE.height);
 
         if (startPos.getY() != pos.getY())
             return;
@@ -153,13 +158,13 @@ public class FuelTankItem extends BlockItem {
                 super.place(context);
                 IS_PLACING_NBT = false;
                 player.getCustomData()
-                    .getBoolean("SilenceTankSound");
+                    .remove("SilenceTankSound");
             }
         }
     }
 
     public static boolean checkPlacingNbt(BlockPlaceContext ctx) {
         ItemStack item = ctx.getItemInHand();
-        return BlockItem.getBlockEntityData(item) != null;
+        return item.has(DataComponents.BLOCK_ENTITY_DATA);
     }
 }

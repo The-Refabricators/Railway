@@ -23,10 +23,10 @@ import com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageWrap
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.actors.psi.PortableStorageInterfaceBlockEntity;
 import com.simibubi.create.foundation.utility.fabric.ListeningStorageView;
-import com.simibubi.create.foundation.utility.fabric.ProcessingIterator;
+import com.simibubi.create.infrastructure.fabric.ProcessingIterator;
+import com.simibubi.create.infrastructure.fabric.transfer.TransactionSuccessCallback;
 
 import io.github.fabricators_of_create.porting_lib.transfer.WrappedStorage;
-import io.github.fabricators_of_create.porting_lib.transfer.callbacks.TransactionCallback;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
@@ -94,7 +94,7 @@ public class PortableFuelInterfaceBlockEntity extends PortableStorageInterfaceBl
                 return 0;
             long fill = wrapped.insert(resource, maxAmount, transaction);
             if (fill > 0)
-                TransactionCallback.onSuccess(transaction, this::keepAlive);
+                TransactionSuccessCallback.register(transaction, this::keepAlive);
             return fill;
         }
 
@@ -104,13 +104,8 @@ public class PortableFuelInterfaceBlockEntity extends PortableStorageInterfaceBl
                 return 0;
             long drain = wrapped.extract(resource, maxAmount, transaction);
             if (drain != 0)
-                TransactionCallback.onSuccess(transaction, this::keepAlive);
+                TransactionSuccessCallback.register(transaction, this::keepAlive);
             return drain;
-        }
-
-        @Override
-        public @Nullable StorageView<FluidVariant> exactView(FluidVariant resource) {
-            return listen(super.exactView(resource));
         }
 
         @Override

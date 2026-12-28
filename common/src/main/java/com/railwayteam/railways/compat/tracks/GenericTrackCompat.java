@@ -47,7 +47,8 @@ import com.railwayteam.railways.util.Utils;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackMaterial;
-import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.simibubi.create.AllTags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -173,8 +174,8 @@ public class GenericTrackCompat {
 
     protected Ingredient getIngredientForRail() {
         return AccessorIngredient.railways$fromValues(Stream.of(
-            AccessorIngredient$TagValue.railways$create(CommonMetal.IRON.nuggets),
-            AccessorIngredient$TagValue.railways$create(CommonMetal.ZINC.nuggets)
+            AccessorIngredient$TagValue.railways$create(Tags.Items.NUGGETS_IRON),
+            AccessorIngredient$TagValue.railways$create(AllTags.commonItemTag("zinc_nuggets"))
         ));
     }
 

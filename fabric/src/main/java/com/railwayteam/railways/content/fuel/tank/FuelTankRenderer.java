@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2025 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,11 +20,11 @@ package com.railwayteam.railways.content.fuel.tank;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.simibubi.create.foundation.fluid.FluidRenderer;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidTank;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
-import io.github.fabricators_of_create.porting_lib.transfer.fluid.FluidTank;
 import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.platform.FabricCatnipServices;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -63,7 +63,7 @@ public class FuelTankRenderer extends SafeBlockEntityRenderer<FuelTankBlockEntit
         if (fluidStack.isEmpty())
             return;
 
-        boolean top = FluidVariantAttributes.isLighterThanAir(fluidStack.getType());
+        boolean top = FluidVariantAttributes.isLighterThanAir(fluidStack.getVariant());
 
         float xMin = tankHullWidth;
         float xMax = xMin + be.width - 2 * tankHullWidth;
@@ -80,7 +80,8 @@ public class FuelTankRenderer extends SafeBlockEntityRenderer<FuelTankBlockEntit
 
         ms.pushPose();
         ms.translate(0, clampedLevel - totalHeight, 0);
-        FabricCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light, false, false);
+        FluidRenderer.renderFluidBox(fluidStack.getFluid(), fluidStack.getAmount(), xMin, yMin, zMin, xMax, yMax, zMax,
+            buffer, ms, light, false, true, fluidStack.getComponentsPatch());
         ms.popPose();
     }
 

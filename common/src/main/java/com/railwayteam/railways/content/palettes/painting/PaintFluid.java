@@ -20,29 +20,20 @@ package com.railwayteam.railways.content.palettes.painting;
 
 import java.util.Optional;
 
-import org.jetbrains.annotations.Contract;
 
 import com.railwayteam.railways.content.palettes.PalettesColor;
 import com.railwayteam.railways.registry.CRDataComponents;
 
-import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 
-import net.neoforged.neoforge.common.MutableDataComponentHolder;
 
 public class PaintFluid {
     public static final String LANG_PREFIX = "fluid.railways.paint.";
 
-    public static Optional<PalettesColor> getColor(DataComponentHolder holder) {
+    public static Optional<PalettesColor> getColor(DataComponentMap holder) {
         if (holder == null) return Optional.empty();
         return Optional.ofNullable(holder.get(CRDataComponents.PAINT_COLOR));
-    }
-
-    @Contract("_, !null -> param1")
-    public static <T extends MutableDataComponentHolder> T setColor(T holder, PalettesColor color) {
-        if (color == null) return holder;
-        holder.set(CRDataComponents.PAINT_COLOR, color);
-        return holder;
     }
 
     public static DataComponentPatch patchColor(PalettesColor color) {

@@ -41,8 +41,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class RailwaysImpl implements ModInitializer {
     @Override
     public void onInitialize() {
-        Railways.init();
         CRConfigsImpl.register();
+        Railways.init();
         CRParticleTypesParticleEntryImpl.register();
         CommonEventsFabric.init();
     }

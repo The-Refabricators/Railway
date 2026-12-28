@@ -72,17 +72,20 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
     @Shadow
     public abstract void _delete();
 
-    @Shadow
-    @Final
-    protected TrackBlockEntity blockEntity;
+    @Unique
+    private TrackBlockEntity railways$blockEntity() {
+        return (TrackBlockEntity) ((AccessorTrackVisual) this).railways$getBlockEntity();
+    }
 
-    @Shadow
-    @Final
-    protected BlockPos visualPos;
+    @Unique
+    private BlockPos railways$visualPos() {
+        return ((AccessorTrackVisual) this).railways$getVisualPos();
+    }
 
-    @Shadow
-    @Final
-    protected BlockPos pos;
+    @Unique
+    private BlockPos railways$pos() {
+        return ((AccessorTrackVisual) this).railways$getPos();
+    }
 
     private final List<Pair<TransformedInstance, BlockPos>> casingData = new ArrayList<>();
 
@@ -111,9 +114,9 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
     @ModifyReturnValue(method = "collectLightSections", at = @At("RETURN"))
     private LongSet collectCasingLightSections(LongSet original) {
         if (original.isEmpty()) {
-            return LongSet.of(SectionPos.asLong(blockEntity.getBlockPos()));
+            return LongSet.of(SectionPos.asLong(railways$pos()));
         } else {
-            original.add(SectionPos.asLong(blockEntity.getBlockPos()));
+            original.add(SectionPos.asLong(railways$pos()));
             return original;
         }
     }
@@ -122,18 +125,18 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
     private void railways$makeCasingData(boolean connections) {
         PoseStack ms = new PoseStack();
         TransformStack.of(ms)
-            .translate(visualPos)
-            .nudge((int) this.pos.asLong());
+            .translate(railways$visualPos())
+            .nudge((int) railways$pos().asLong());
 
-        Block casingBlock = ((IHasTrackCasing) this.blockEntity).railways$getTrackCasing();
+        Block casingBlock = ((IHasTrackCasing) railways$blockEntity()).railways$getTrackCasing();
         if (casingBlock != null) {
-            BlockState state = blockEntity.getBlockState();
+            BlockState state = railways$blockEntity().getBlockState();
 
             TrackShape shape = state.getValue(TrackBlock.SHAPE);
             if (CRBlockPartials.TRACK_CASINGS.containsKey(shape)) {
                 ms.pushPose();
-                if (this.blockEntity.isTilted()) {
-                    double angle = this.blockEntity.tilt.smoothingAngle.get();
+                if (railways$blockEntity().isTilted()) {
+                    double angle = railways$blockEntity().tilt.smoothingAngle.get();
                     switch (state.getValue(TrackBlock.SHAPE)) {
                         case ZO -> TransformStack.of(ms)
                             .rotateXDegrees((float) -angle);
@@ -146,7 +149,7 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                     trackType = trackBlock.getMaterial().trackType;
 
                 CRBlockPartials.TrackCasingSpec spec = CRBlockPartials.TRACK_CASINGS.get(shape);
-                if (((IHasTrackCasing) this.blockEntity).railways$isAlternate())
+                if (((IHasTrackCasing) railways$blockEntity()).railways$isAlternate())
                     spec = spec.getNonNullAltSpec(trackType);
                 else
                     spec = spec.getFor(trackType);
@@ -159,7 +162,7 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                     .rotateY(transform.ry())
                     .rotateZ(transform.rz())
                     .translate(transform.x(), transform.y(), transform.z());
-                casingData.add(Pair.of(casingInstance, this.pos));
+                casingData.add(Pair.of(casingInstance, railways$pos()));
 
                 for (CRBlockPartials.ModelTransform additionalTransform : spec.additionalTransforms) {
                     TransformedInstance additionalInstance = CasingRenderUtils.makeCasingInstance(rawCasingModel, casingBlock, instancerProvider());
@@ -168,14 +171,14 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                         .rotateY(additionalTransform.ry())
                         .rotateZ(additionalTransform.rz())
                         .translate(additionalTransform.x(), additionalTransform.y(), additionalTransform.z());
-                    casingData.add(Pair.of(additionalInstance, this.pos.offset(Mth.floor(additionalTransform.x()), Mth.floor(additionalTransform.y()), Mth.floor(additionalTransform.z()))));
+                    casingData.add(Pair.of(additionalInstance, railways$pos().offset(Mth.floor(additionalTransform.x()), Mth.floor(additionalTransform.y()), Mth.floor(additionalTransform.z()))));
                 }
                 ms.popPose();
             }
         }
 
         if (connections) {
-            for (BezierConnection bc : this.blockEntity.getConnections().values()) {
+            for (BezierConnection bc : railways$blockEntity().getConnections().values()) {
                 if (!bc.isPrimary()) continue;
                 casingBlock = ((IHasTrackCasing) bc).railways$getTrackCasing();
                 if (casingBlock != null) {
@@ -189,11 +192,11 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                                 .translate(0, shiftDown, 0)
                                 .translate(pos.x, pos.y, pos.z)
                                 .scale(1.001f);
-                            BlockPos relativePos = BlockPos.containing(this.pos.getX() + pos.x, this.pos.getY() + pos.y, this.pos.getZ() + pos.z);
+                            BlockPos relativePos = BlockPos.containing(railways$pos().getX() + pos.x, railways$pos().getY() + pos.y, railways$pos().getZ() + pos.z);
                             casingData.add(Pair.of(casingInstance, relativePos));
                         }
                     } else {
-                        BezierConnection.SegmentAngles segments = bc.getBakedSegments();
+                        BezierConnection.SegmentAngles[] segments = bc.getBakedSegments();
 
                         for (int i = 1; i < segments.length; i++) {
                             if (i % 2 == 0) continue;
@@ -201,18 +204,18 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                             TransformedInstance casingInstance = CasingRenderUtils.makeCasingInstance(heightDiff == 0 ? CRBlockPartials.TRACK_CASING_FLAT :
                                 CRBlockPartials.TRACK_CASING_FLAT_THICK, casingBlock, instancerProvider());
                             casingInstance.setTransform(ms)
-                                .mul(segments.tieTransform[i])
+                                .mul(segments[i].tieTransform)
                                 .translate(0, (i % 4) * 0.001f, 0)
                                 .translate(0, shiftDown, 0)
                                 .scale(1.001f);
-                            BlockPos relativePos = segments.lightPosition[i].offset(this.pos);
+                            BlockPos relativePos = segments[i].lightPosition.offset(railways$pos());
                             casingData.add(Pair.of(casingInstance, relativePos));
 
                             TrackType trackType = bc.getMaterial().trackType;
                             if (trackType == WIDE_GAUGE) {
                                 for (boolean first : Iterate.trueAndFalse) {
                                     for (boolean inner : Iterate.trueAndFalse) {
-                                        PoseStack.Pose transform = segments.railTransforms[i].get(first);
+                                        PoseStack.Pose transform = segments[i].railTransforms.get(first);
 
                                         TransformedInstance casingInstance2 = CasingRenderUtils.makeCasingInstance(heightDiff == 0 ? CRBlockPartials.TRACK_CASING_FLAT :
                                             CRBlockPartials.TRACK_CASING_FLAT_THICK, casingBlock, instancerProvider());
@@ -220,13 +223,13 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                                             .mul(transform)
                                             .translate(0, (i % 4) * 0.001f, 0)
                                             .translate((first ? -(61 / 64.) : -(1 / 32.)) + (inner ? 0 : (first ? 1 : -1)), shiftDown, 0);
-                                        BlockPos relativePos2 = segments.lightPosition[i].offset(this.pos);
+                                        BlockPos relativePos2 = segments[i].lightPosition.offset(railways$pos());
                                         casingData.add(Pair.of(casingInstance2, relativePos2));
                                     }
                                 }
                             } else {
                                 for (boolean first : Iterate.trueAndFalse) {
-                                    PoseStack.Pose transform = segments.railTransforms[i].get(first);
+                                    PoseStack.Pose transform = segments[i].railTransforms.get(first);
 
                                     TransformedInstance casingInstance2 = CasingRenderUtils.makeCasingInstance(heightDiff == 0 ? CRBlockPartials.TRACK_CASING_FLAT :
                                         CRBlockPartials.TRACK_CASING_FLAT_THICK, casingBlock, instancerProvider());
@@ -234,7 +237,7 @@ public abstract class MixinTrackVisual extends AbstractVisual implements BlockEn
                                         .mul(transform)
                                         .translate(0, (i % 4) * 0.001f, 0)
                                         .translate(-0.5 + (trackType == NARROW_GAUGE ? (first ? 0.5 : -0.5) : 0), shiftDown, 0);
-                                    BlockPos relativePos2 = segments.lightPosition[i].offset(this.pos);
+                                    BlockPos relativePos2 = segments[i].lightPosition.offset(railways$pos());
                                     casingData.add(Pair.of(casingInstance2, relativePos2));
                                 }
                             }

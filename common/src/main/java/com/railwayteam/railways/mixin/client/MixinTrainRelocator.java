@@ -36,8 +36,10 @@ import com.simibubi.create.content.trains.entity.TrainRelocationPacket;
 import com.simibubi.create.content.trains.entity.TrainRelocator;
 import com.simibubi.create.content.trains.track.BezierTrackPointLocation;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Position;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,9 +68,11 @@ public class MixinTrainRelocator {
         return original.call(trainId, pos, lookAngle, entityId, direction, hoveredBezier);
     }
 
-    @WrapOperation(method = {"clientTick", "onClicked"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;canInteractWithBlock(Lnet/minecraft/core/BlockPos;D)Z"))
-    private static boolean unrestrictRange(LocalPlayer instance, BlockPos pos, double distance, Operation<Boolean> original) {
-        if (ShadowRealm.MARKER.equals(relocatingTrain) || (instance.isCreative() && CRConfigs.server().unlimitedCreativeRelocation.get()))
+    @WrapOperation(method = {"clientTick", "onClicked"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z"))
+    private static boolean unrestrictRange(Vec3 instance, Position pos, double distance, Operation<Boolean> original) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (ShadowRealm.MARKER.equals(relocatingTrain)
+            || (player != null && player.isCreative() && CRConfigs.server().unlimitedCreativeRelocation.get()))
             return true;
 
         return original.call(instance, pos, distance);

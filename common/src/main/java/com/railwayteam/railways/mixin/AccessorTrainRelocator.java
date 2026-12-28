@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import com.simibubi.create.content.trains.entity.TrainRelocator;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(TrainRelocator.class)
 public interface AccessorTrainRelocator {
@@ -35,7 +35,7 @@ public interface AccessorTrainRelocator {
     }
 
     @Accessor("relocatingOrigin")
-    static void railways$setRelocatingOrigin(BlockPos origin) {
+    static void railways$setRelocatingOrigin(Vec3 origin) {
         throw new AssertionError("Mixin failed to apply");
     }
 

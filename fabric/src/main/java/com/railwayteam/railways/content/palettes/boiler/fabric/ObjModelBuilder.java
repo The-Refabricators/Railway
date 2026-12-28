@@ -22,12 +22,12 @@ public class ObjModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuil
     private ResourceLocation mtlOverride;
 
     // needed so that the right loader is called for forge and fabric
-    private static final ResourceLocation FORGE_OBJ = new ResourceLocation("forge", "obj");
-    private static final ResourceLocation PORTING_LIB_LOADER = new ResourceLocation("porting_lib", "loader");
-    private static final ResourceLocation PORTING_LIB_OBJ = new ResourceLocation("porting_lib", "obj");
+    private static final ResourceLocation FORGE_OBJ = ResourceLocation.fromNamespaceAndPath("forge", "obj");
+    private static final ResourceLocation PORTING_LIB_LOADER = ResourceLocation.fromNamespaceAndPath("porting_lib", "loader");
+    private static final ResourceLocation PORTING_LIB_OBJ = ResourceLocation.fromNamespaceAndPath("porting_lib", "obj");
 
     protected ObjModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-        super(FORGE_OBJ, parent, existingFileHelper);
+        super(FORGE_OBJ, parent, existingFileHelper, false);
     }
 
     public ObjModelBuilder<T> modelLocation(ResourceLocation modelLocation) {

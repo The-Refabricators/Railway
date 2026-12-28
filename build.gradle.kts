@@ -224,9 +224,9 @@ subprojects {
     }
 
     tasks.processResources {
-        // include packs
+        // include packs and access widener
         from(project(":common").file("src/main/resources")) {
-            include("resourcepacks/")
+            include("resourcepacks/", "railways.accesswidener")
         }
 
         val createNeoForgeVersion = "create_neoforge_version"().split("-")[0] // cut off build number
@@ -247,6 +247,7 @@ subprojects {
             "create_neoforge_version" to createNeoForgeVersion,
             "create_neoforge_upper_bounds" to createNeoForgeUpperBounds,
             "create_fabric_version" to "create_fabric_version"(),
+            "create_fabric_version_range" to "create_fabric_version_range"(),
         )
 
         inputs.properties(properties)
@@ -292,7 +293,7 @@ subprojects {
     configure<ModPublishExtension> {
         file.set(remapJar.get().archiveFile)
         version.set(project.version.toString())
-        changelog = ChangelogText.getChangelogText(rootProject).toString()
+        changelog = rootProject.file("CHANGELOG.md").readText()
         type = releaseType
         displayName = "Steam 'n' Rails ${"mod_version"()} $capitalizedName ${"minecraft_version"()} C${"create_display_version"()}"
         if (isFabric) {
@@ -420,19 +421,8 @@ fun <T> getValueFromAnnotation(annotation: AnnotationNode?, key: String): T? {
 
 tasks.register("railwaysPublish") {
     when (val platform = System.getenv("PLATFORM")) {
-        "both" -> {
-            dependsOn(
-                tasks.build,
-                ":fabric:publish",
-                ":neoforge:publish",
-                ":common:publish",
-                ":fabric:publishMods",
-                ":neoforge:publishMods"
-            )
-        }
-
-        "fabric", "neoforge" -> {
-            dependsOn("${platform}:build", "${platform}:publish", "${platform}:publishMods")
+        "fabric", "both" -> {
+            dependsOn(":fabric:build", ":fabric:publish", ":fabric:publishMods")
         }
     }
 }
@@ -476,6 +466,21 @@ fun Project.setupRepositories() {
             "gg.moonflower",
             "io.github.ocelot"
         ) // Veil and dependencies, for Sable - we depend on this more generally above*/
+        mavenLocal()
+        val githubToken = System.getenv("GITHUB_TOKEN")
+        if (!githubToken.isNullOrBlank()) {
+            maven {
+                name = "GitHubPackagesCreate"
+                url = uri("https://maven.pkg.github.com/The-Refabricators/Create")
+                credentials {
+                    username = System.getenv("GITHUB_ACTOR") ?: "github"
+                    password = githubToken
+                }
+                content {
+                    includeGroup("com.simibubi.create")
+                }
+            }
+        }
         maven("$rootDir/local-maven")
     }
 }

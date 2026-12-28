@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2025 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,6 +18,8 @@
 
 package com.railwayteam.railways.content.fuel.tank;
 
+import java.util.function.Consumer;
+
 import com.railwayteam.railways.registry.fabric.CRBlockEntitiesImpl;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -27,14 +29,16 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
 import com.simibubi.create.foundation.fluid.FluidHelper;
+import com.simibubi.create.foundation.fluid.FluidHelper.FluidExchange;
+import com.simibubi.create.infrastructure.fabric.transfer.TransferUtil;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
 
 import io.github.fabricators_of_create.porting_lib.block.CustomSoundTypeBlock;
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
-import io.github.fabricators_of_create.porting_lib.transfer.TransferUtil;
 import net.createmod.catnip.lang.Lang;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -46,6 +50,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -72,8 +77,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.jetbrains.annotations.NotNull;
-
-import java.util.function.Consumer;
 
 public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlockEntity>, CustomSoundTypeBlock {
 
@@ -124,18 +127,6 @@ public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlo
         builder.add(TOP, BOTTOM, SHAPE, LIGHT_LEVEL);
     }
 
-    // Handled via LIGHT_LEVEL state property
-//	@Override
-//	public int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
-//		FuelTankBlockEntity tankAt = ConnectivityHandler.partAt(getBlockEntityType(), world, pos);
-//		if (tankAt == null)
-//			return 0;
-//		FuelTankBlockEntity controllerBE = tankAt.getControllerBE();
-//		if (controllerBE == null || !controllerBE.window)
-//			return 0;
-//		return tankAt.luminosity;
-//	}
-
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         withBlockEntityDo(context.getLevel(), context.getClickedPos(), FuelTankBlockEntity::toggleWindows);
@@ -150,58 +141,59 @@ public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlo
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull InteractionResult use(@NotNull BlockState state, Level world, @NotNull BlockPos pos, Player player,
-                                          @NotNull InteractionHand hand, @NotNull BlockHitResult ray) {
-        ItemStack heldItem = player.getItemInHand(hand);
+    protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack heldItem, @NotNull BlockState state,
+                                                       @NotNull Level world, @NotNull BlockPos pos,
+                                                       @NotNull Player player, @NotNull InteractionHand hand,
+                                                       @NotNull BlockHitResult ray) {
         boolean onClient = world.isClientSide;
 
         if (heldItem.isEmpty())
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.isCreative())
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-
-        FluidHelper.FluidExchange exchange = null;
+        FluidExchange exchange = null;
         FuelTankBlockEntity be = ConnectivityHandler.partAt(getBlockEntityType(), world, pos);
         if (be == null)
-            return InteractionResult.FAIL;
+            return ItemInteractionResult.FAIL;
 
         Direction direction = ray.getDirection();
         Storage<FluidVariant> fluidTank = be.getFluidStorage(direction);
         if (fluidTank == null)
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-        FluidStack prevFluidInTank = TransferUtil.firstCopyOrEmpty(fluidTank);
+        FluidStack prevFluidInTank = TransferUtil.simulate(
+            t -> FluidStack.of(StorageUtil.extractAny(fluidTank, Long.MAX_VALUE, t))
+        );
 
         if (FluidHelper.tryEmptyItemIntoBE(world, player, hand, heldItem, be, direction))
-            exchange = FluidHelper.FluidExchange.ITEM_TO_TANK;
+            exchange = FluidExchange.ITEM_TO_TANK;
         else if (FluidHelper.tryFillItemFromBE(world, player, hand, heldItem, be, direction))
-            exchange = FluidHelper.FluidExchange.TANK_TO_ITEM;
+            exchange = FluidExchange.TANK_TO_ITEM;
 
         if (exchange == null) {
             if (GenericItemEmptying.canItemBeEmptied(world, heldItem)
                 || GenericItemFilling.canItemBeFilled(world, heldItem))
-                return InteractionResult.SUCCESS;
-            return InteractionResult.PASS;
+                return ItemInteractionResult.SUCCESS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         SoundEvent soundevent = null;
         BlockState fluidState = null;
-        FluidStack fluidInTank = TransferUtil.firstOrEmpty(fluidTank);
+        FluidStack fluidInTank = prevFluidInTank.copy();
 
-        if (exchange == FluidHelper.FluidExchange.ITEM_TO_TANK) {
+        if (exchange == FluidExchange.ITEM_TO_TANK) {
             Fluid fluid = fluidInTank.getFluid();
             fluidState = fluid.defaultFluidState()
                 .createLegacyBlock();
-            soundevent = FluidVariantAttributes.getEmptySound(FluidVariant.of(fluid));
+            soundevent = FluidVariantAttributes.getEmptySound(TransferUtil.fluidVariantOf(fluid));
         }
 
-        if (exchange == FluidHelper.FluidExchange.TANK_TO_ITEM) {
+        if (exchange == FluidExchange.TANK_TO_ITEM) {
             Fluid fluid = prevFluidInTank.getFluid();
             fluidState = fluid.defaultFluidState()
                 .createLegacyBlock();
-            soundevent = FluidVariantAttributes.getFillSound(FluidVariant.of(fluid));
+            soundevent = FluidVariantAttributes.getFillSound(prevFluidInTank.getVariant());
         }
 
         if (soundevent != null && !onClient) {
@@ -213,27 +205,28 @@ public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlo
             world.playSound(null, pos, soundevent, SoundSource.BLOCKS, .5f, pitch);
         }
 
-        if (!fluidInTank.isFluidEqual(prevFluidInTank)) {
+        if (!FluidStack.isSameFluidSameComponents(fluidInTank, prevFluidInTank)) {
             FuelTankBlockEntity controllerBE = be.getControllerBE();
             if (controllerBE != null) {
-                if (onClient) {
+                if (fluidState != null && onClient) {
                     BlockParticleOption blockParticleData =
                         new BlockParticleOption(ParticleTypes.BLOCK, fluidState);
-                    float level = (float) fluidInTank.getAmount() / TransferUtil.firstCapacity(fluidTank);
+                    long capacity = TransferUtil.firstCapacity(fluidTank).orElseThrow();
+                    float fluidLevel = (float) fluidInTank.getAmount() / capacity;
 
-                    boolean reversed = FluidVariantAttributes.isLighterThanAir(fluidInTank.getType());
+                    boolean reversed = FluidVariantAttributes.isLighterThanAir(fluidInTank.getVariant());
                     if (reversed)
-                        level = 1 - level;
+                        fluidLevel = 1 - fluidLevel;
 
                     Vec3 vec = ray.getLocation();
                     vec = new Vec3(vec.x, controllerBE.getBlockPos()
-                        .getY() + level * (controllerBE.height - .5f) + .25f, vec.z);
+                        .getY() + fluidLevel * (controllerBE.height - .5f) + .25f, vec.z);
                     Vec3 motion = player.position()
                         .subtract(vec)
                         .scale(1 / 20f);
                     vec = vec.add(motion);
                     world.addParticle(blockParticleData, vec.x, vec.y, vec.z, motion.x, motion.y, motion.z);
-                    return InteractionResult.SUCCESS;
+                    return ItemInteractionResult.SUCCESS;
                 }
 
                 controllerBE.sendDataImmediately();
@@ -241,7 +234,7 @@ public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlo
             }
         }
 
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
@@ -318,7 +311,7 @@ public class FuelTankBlock extends Block implements IWrenchable, IBE<FuelTankBlo
     public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, Entity entity) {
         SoundType soundType = getSoundType(state);
         if (entity != null && entity.getCustomData()
-            .getBoolean("SilenceTankSound"))
+            .contains("SilenceTankSound"))
             return SILENCED_METAL;
         return soundType;
     }

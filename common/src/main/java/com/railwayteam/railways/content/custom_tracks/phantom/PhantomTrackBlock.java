@@ -25,7 +25,7 @@ import com.simibubi.create.content.trains.track.TrackMaterial;
 import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.RenderedTrackOverlayType;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import dev.engine_room.flywheel.lib.transform.Affine;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -40,11 +40,11 @@ public class PhantomTrackBlock extends NoCollisionCustomTrackBlock implements Tr
 
     @Override
     @Environment(EnvType.CLIENT)
-    public <Self extends Affine<Self>> PartialModel prepareTrackOverlay(Affine<Self> affine, BlockGetter world, BlockPos pos, BlockState state, BezierTrackPointLocation bezierPoint, AxisDirection direction, RenderedTrackOverlayType type) {
+    public PartialModel prepareTrackOverlay(BlockGetter world, BlockPos pos, BlockState state, BezierTrackPointLocation bezierPoint, AxisDirection direction, PoseStack ms, RenderedTrackOverlayType type) {
         if (bezierPoint == null && !PhantomSpriteManager.isVisible()) {
-            affine.scale(0);
+            ms.scale(0, 0, 0);
             return null;
         }
-        return super.prepareTrackOverlay(affine, world, pos, state, bezierPoint, direction, type);
+        return super.prepareTrackOverlay(world, pos, state, bezierPoint, direction, ms, type);
     }
 }

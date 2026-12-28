@@ -35,7 +35,7 @@ public class MixinTrackMaterial {
      * If it finds a modded cherry track material it'll replace it {@link CRTrackMaterials#CHERRY}
      * Which is from 1.20 Vanilla.
      */
-    @ModifyExpressionValue(method = "deserialize", at = @At(value = "INVOKE", target = "Lnet/minecraft/resources/ResourceLocation;tryParse(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"))
+    @ModifyExpressionValue(method = "deserialize", at = @At(value = "INVOKE", target = "Lnet/minecraft/resources/ResourceLocation;tryParse(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"), remap = true)
     private static ResourceLocation railways$updateCherryCompatTracks(ResourceLocation original) {
         return switch (original.toString()) {
             case "biomesoplenty:cherry", "byg:cherry", "blue_skies:cherry" -> CRTrackMaterials.CHERRY.id;

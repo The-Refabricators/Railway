@@ -69,7 +69,7 @@ public class CRFluidsImpl {
     public static class PaintFluidVariantAttributeHandler implements FluidVariantAttributeHandler {
         @Override
         public Component getName(FluidVariant fluidVariant) {
-            return Component.translatable(PaintFluid.getColor(fluidVariant.getNbt())
+            return Component.translatable(PaintFluid.getColor(fluidVariant.getComponentMap())
                 .map(PalettesColor::getPaintNameId)
                 .orElse("fluid.railways.paint"));
         }
@@ -86,7 +86,7 @@ public class CRFluidsImpl {
 
         @Override
         public @Nullable TextureAtlasSprite[] getSprites(FluidVariant fluidVariant) {
-            int index = PaintFluid.getColor(fluidVariant.getNbt())
+            int index = PaintFluid.getColor(fluidVariant.getComponentMap())
                 .orElse(PalettesColor.NETHERITE)
                 .ordinal();
             return sprites[index];

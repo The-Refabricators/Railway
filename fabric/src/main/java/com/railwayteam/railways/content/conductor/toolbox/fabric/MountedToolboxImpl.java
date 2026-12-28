@@ -21,7 +21,8 @@ package com.railwayteam.railways.content.conductor.toolbox.fabric;
 import com.railwayteam.railways.content.conductor.toolbox.MountedToolbox;
 
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,10 +33,12 @@ import org.jetbrains.annotations.Nullable;
 
 public class MountedToolboxImpl {
     public static void openMenu(ServerPlayer player, MountedToolbox toolbox) {
-        player.openMenu(new ExtendedScreenHandlerFactory() {
+        player.openMenu(new ExtendedScreenHandlerFactory<RegistryFriendlyByteBuf>() {
             @Override
-            public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
+            public RegistryFriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
+                RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess());
                 toolbox.sendToMenu(buf);
+                return buf;
             }
 
             @Override

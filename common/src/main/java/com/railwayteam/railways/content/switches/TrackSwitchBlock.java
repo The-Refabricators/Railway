@@ -59,7 +59,7 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.neoforge.common.Tags;
+import com.simibubi.create.AllTags;
 
 public abstract class TrackSwitchBlock extends HorizontalDirectionalBlock implements IBE<TrackSwitchBlockEntity>, IWrenchable {
     boolean isAutomatic;
@@ -255,7 +255,7 @@ public abstract class TrackSwitchBlock extends HorizontalDirectionalBlock implem
                                                        @NotNull Level level, @NotNull BlockPos pos,
                                                        @NotNull Player player, @NotNull InteractionHand hand,
                                                        @NotNull BlockHitResult hitResult) {
-        if (stack.is(Tags.Items.TOOLS_WRENCH)) {
+        if (stack.is(AllTags.AllItemTags.WRENCH.tag)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

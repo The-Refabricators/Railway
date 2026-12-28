@@ -18,6 +18,7 @@
 
 package com.railwayteam.railways.content.switches.fabric;
 
+import com.mojang.serialization.MapCodec;
 import com.railwayteam.railways.content.switches.TrackSwitchBlock;
 
 import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
@@ -29,8 +30,15 @@ import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TrackSwitchBlockImpl extends TrackSwitchBlock implements ConnectableRedstoneBlock, WeakPowerCheckingBlock {
+    private static final MapCodec<TrackSwitchBlockImpl> CODEC = simpleCodec(properties -> new TrackSwitchBlockImpl(properties, false));
+
     protected TrackSwitchBlockImpl(Properties properties, boolean isAutomatic) {
         super(properties, isAutomatic);
+    }
+
+    @Override
+    protected MapCodec<? extends TrackSwitchBlock> codec() {
+        return CODEC;
     }
 
     public static TrackSwitchBlock manual(Properties properties) {

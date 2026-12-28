@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2025 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,6 +18,14 @@
 
 package com.railwayteam.railways.content.fuel.tank;
 
+import static java.lang.Math.abs;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 import com.railwayteam.railways.content.fuel.LiquidFuelTrainHandler;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -26,22 +34,23 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidTank;
 
 import io.github.fabricators_of_create.porting_lib.block.CustomRenderBoundingBoxBlockEntity;
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
-import io.github.fabricators_of_create.porting_lib.transfer.TransferUtil;
-import io.github.fabricators_of_create.porting_lib.transfer.fluid.FluidTank;
 import net.createmod.catnip.animation.LerpedFloat;
+import net.createmod.catnip.animation.LerpedFloat.Chaser;
+import net.createmod.catnip.nbt.NBTHelper;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SidedStorageBlockEntity;
-import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -49,14 +58,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-
-import javax.annotation.Nullable;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
-
-import static java.lang.Math.abs;
 
 public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IMultiBlockEntityContainer.Fluid, CustomRenderBoundingBoxBlockEntity, SidedStorageBlockEntity {
     private static final int MAX_SIZE = 3;
@@ -89,16 +90,15 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
         window = true;
         height = 1;
         width = 1;
-//		refreshCapability(); // fabric: lazy init to prevent access too early
     }
 
-    protected FuelTankBlockEntity.FuelFluidHandler createInventory() {
-        return new FuelTankBlockEntity.FuelFluidHandler(getCapacityMultiplier(), this::onFluidStackChanged);
+    protected FuelFluidHandler createInventory() {
+        return new FuelFluidHandler(getCapacityMultiplier(), this::onFluidStackChanged);
     }
 
     protected void updateConnectivity() {
         updateConnectivity = false;
-        if (level != null && level.isClientSide)
+        if (level == null || level.isClientSide)
             return;
         if (!isController())
             return;
@@ -116,7 +116,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
         if (lastKnownPos == null)
             lastKnownPos = getBlockPos();
-        else if (!lastKnownPos.equals(worldPosition)) {
+        else if (!lastKnownPos.equals(worldPosition) && worldPosition != null) {
             onPositionChanged();
             return;
         }
@@ -160,7 +160,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
             return;
 
         FluidVariantAttributeHandler handler = FluidVariantAttributes.getHandlerOrDefault(newFluidStack.getFluid());
-        FluidVariant variant = newFluidStack.getType();
+        FluidVariant variant = newFluidStack.getVariant();
         int luminosity = (int) (handler.getLuminance(variant) / 1.2f);
         boolean reversed = handler.isLighterThanAir(variant);
         int maxY = (int) ((getFillState() * height) + 1);
@@ -193,7 +193,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
             if (fluidLevel == null)
                 fluidLevel = LerpedFloat.linear()
                     .startWithValue(getFillState());
-            fluidLevel.chase(getFillState(), .5f, LerpedFloat.Chaser.EXP);
+            fluidLevel.chase(getFillState(), .5f, Chaser.EXP);
         }
     }
 
@@ -223,10 +223,8 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
     @SuppressWarnings("unchecked")
     @Override
     public FuelTankBlockEntity getControllerBE() {
-        if (isController())
+        if (isController() || !hasLevel())
             return this;
-        if (level == null)
-            return null;
         BlockEntity blockEntity = level.getBlockEntity(controller);
         if (blockEntity instanceof FuelTankBlockEntity)
             return (FuelTankBlockEntity) blockEntity;
@@ -235,9 +233,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
     public void applyFluidTankSize(int blocks) {
         tankInventory.setCapacity(blocks * getCapacityMultiplier());
-        long overflow = tankInventory.getFluidAmount() - tankInventory.getCapacity();
-        if (overflow > 0)
-            TransferUtil.extract(tankInventory, tankInventory.variant, overflow);
+        tankInventory.clamp();
         forceFluidLevelUpdate = true;
     }
 
@@ -305,14 +301,11 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
                     FuelTankBlock.Shape shape = FuelTankBlock.Shape.PLAIN;
                     if (window) {
-                        // SIZE 1: Every tank has a window
                         if (width == 1)
                             shape = FuelTankBlock.Shape.WINDOW;
-                        // SIZE 2: Every tank has a corner window
                         if (width == 2)
                             shape = xOffset == 0 ? zOffset == 0 ? FuelTankBlock.Shape.WINDOW_NW : FuelTankBlock.Shape.WINDOW_SW
                                 : zOffset == 0 ? FuelTankBlock.Shape.WINDOW_NE : FuelTankBlock.Shape.WINDOW_SE;
-                        // SIZE 3: Tanks in the center have a window
                         if (width == 3 && abs(abs(xOffset) - abs(zOffset)) == 1)
                             shape = FuelTankBlock.Shape.WINDOW;
                     }
@@ -373,8 +366,8 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     @Override
-    protected void read(CompoundTag compound, boolean clientPacket) {
-        super.read(compound, clientPacket);
+    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(compound, registries, clientPacket);
 
         BlockPos controllerBefore = controller;
         int prevSize = width;
@@ -387,22 +380,17 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
         lastKnownPos = null;
 
         if (compound.contains("LastKnownPos"))
-            lastKnownPos = NbtUtils.readBlockPos(compound.getCompound("LastKnownPos"));
+            lastKnownPos = NBTHelper.readBlockPos(compound, "LastKnownPos");
         if (compound.contains("Controller"))
-            controller = NbtUtils.readBlockPos(compound.getCompound("Controller"));
+            controller = NBTHelper.readBlockPos(compound, "Controller");
 
         if (isController()) {
             window = compound.getBoolean("Window");
             width = compound.getInt("Size");
             height = compound.getInt("Height");
             tankInventory.setCapacity(getTotalTankSize() * getCapacityMultiplier());
-            tankInventory.readFromNBT(compound.getCompound("TankContent"));
-            if (tankInventory.getSpace() < 0) {
-                try (Transaction t = TransferUtil.getTransaction()) {
-                    tankInventory.extract(tankInventory.variant, -tankInventory.getSpace(), t);
-                    t.commit();
-                }
-            }
+            tankInventory.readFromNBT(registries, compound.getCompound("TankContent"));
+            tankInventory.clamp();
         }
 
         if (compound.contains("ForceFluidLevel") || fluidLevel == null)
@@ -427,7 +415,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
             if (compound.contains("ForceFluidLevel") || fluidLevel == null)
                 fluidLevel = LerpedFloat.linear()
                     .startWithValue(fillState);
-            fluidLevel.chase(fillState, 0.5f, LerpedFloat.Chaser.EXP);
+            fluidLevel.chase(fillState, 0.5f, Chaser.EXP);
         }
         if (luminosity != prevLum && level != null && hasLevel())
             level.getChunkSource()
@@ -435,7 +423,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
                 .checkBlock(worldPosition);
 
         if (compound.contains("LazySync"))
-            fluidLevel.chase(fluidLevel.getChaseTarget(), 0.125f, LerpedFloat.Chaser.EXP);
+            fluidLevel.chase(fluidLevel.getChaseTarget(), 0.125f, Chaser.EXP);
     }
 
     public float getFillState() {
@@ -443,7 +431,7 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     @Override
-    public void write(CompoundTag compound, boolean clientPacket) {
+    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         if (updateConnectivity)
             compound.putBoolean("Uninitialized", true);
         if (lastKnownPos != null)
@@ -452,12 +440,12 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
             compound.put("Controller", NbtUtils.writeBlockPos(controller));
         if (isController()) {
             compound.putBoolean("Window", window);
-            compound.put("TankContent", tankInventory.writeToNBT(new CompoundTag()));
+            compound.put("TankContent", tankInventory.writeToNBT(registries, new CompoundTag()));
             compound.putInt("Size", width);
             compound.putInt("Height", height);
         }
         compound.putInt("Luminosity", luminosity);
-        super.write(compound, clientPacket);
+        super.write(compound, registries, clientPacket);
 
         if (!clientPacket)
             return;
@@ -466,11 +454,6 @@ public class FuelTankBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (queuedSync)
             compound.putBoolean("LazySync", true);
         forceFluidLevelUpdate = false;
-    }
-
-    @Override
-    public void invalidate() {
-        super.invalidate();
     }
 
     @Override

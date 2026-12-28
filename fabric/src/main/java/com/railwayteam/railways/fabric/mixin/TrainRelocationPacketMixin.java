@@ -18,6 +18,14 @@
 
 package com.railwayteam.railways.fabric.mixin;
 
+import java.util.UUID;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -26,20 +34,11 @@ import com.railwayteam.railways.content.shadow_realm.ShadowRealm;
 import com.railwayteam.railways.content.shadow_realm.ShadowRealm.RestorationTarget;
 import com.simibubi.create.content.trains.entity.TrainRelocationPacket;
 import com.simibubi.create.content.trains.track.BezierTrackPointLocation;
-import com.simibubi.create.foundation.networking.SimplePacketBase.Context;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.UUID;
 
 // earlier priority to bypass OPAC protections, which freak out about there being no entity associated with the relocation
 @Mixin(value = TrainRelocationPacket.class, priority = 500)
@@ -59,7 +58,7 @@ public class TrainRelocationPacketMixin {
     @Shadow
     Vec3 lookAngle;
 
-    @WrapOperation(method = "lambda$handle$2", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z", ordinal = 1))
+    @WrapOperation(method = "handle", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z"))
     private boolean unrestrictRange(Vec3 instance, Position pos, double distance, Operation<Boolean> original,
                                     @Local(name = "sender") ServerPlayer sender) {
         if (sender.isCreative() && CRConfigs.server().unlimitedCreativeRelocation.get())
@@ -68,9 +67,8 @@ public class TrainRelocationPacketMixin {
         return original.call(instance, pos, distance);
     }
 
-    @Inject(method = "lambda$handle$2", at = @At("HEAD"), cancellable = true, remap = false)
-    private void relocateShadowTrain(Context context, CallbackInfo ci) {
-        ServerPlayer sender = context.getSender();
+    @Inject(method = "handle", at = @At("HEAD"), cancellable = true, remap = false)
+    private void relocateShadowTrain(ServerPlayer sender, CallbackInfo ci) {
         if (sender == null) {
             ShadowRealm.LOGGER.warn("Received TrainRelocationPacket without sender, ignoring");
             return;

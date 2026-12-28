@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2025 The Railways Team
+ * Copyright (c) 2025-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,40 +18,44 @@
 
 package com.railwayteam.railways.content.fuel.tank;
 
-import com.mojang.serialization.Codec;
+import java.util.Objects;
+
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.railwayteam.railways.content.fuel.LiquidFuelTrainHandler;
-import com.railwayteam.railways.content.fuel.tank.FuelTankMountedStorage.Handler;
 import com.railwayteam.railways.registry.fabric.CRMountedStorageTypesImpl;
 import com.simibubi.create.api.contraption.storage.SyncedMountedStorage;
+import com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageType;
 import com.simibubi.create.api.contraption.storage.fluid.WrapperMountedFluidStorage;
 import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.foundation.utility.CreateCodecs;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidTank;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
-import io.github.fabricators_of_create.porting_lib.transfer.fluid.FluidTank;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
-
-public class FuelTankMountedStorage extends WrapperMountedFluidStorage<Handler> implements SyncedMountedStorage {
-    public static final Codec<FuelTankMountedStorage> CODEC = RecordCodecBuilder.create(i -> i.group(
-        CreateCodecs.NON_NEGATIVE_LONG.fieldOf("capacity").forGetter(FuelTankMountedStorage::getCapacity),
-        CreateCodecs.FLUID_STACK_CODEC.fieldOf("fluid").forGetter(FuelTankMountedStorage::getFluid)
+public class FuelTankMountedStorage extends WrapperMountedFluidStorage<FuelTankMountedStorage.Handler> implements SyncedMountedStorage {
+    public static final MapCodec<FuelTankMountedStorage> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+        ExtraCodecs.NON_NEGATIVE_INT.fieldOf("capacity").forGetter(storage -> Math.toIntExact(storage.getCapacity())),
+        FluidStack.OPTIONAL_CODEC.fieldOf("fluid").forGetter(FuelTankMountedStorage::getFluid)
     ).apply(i, FuelTankMountedStorage::new));
 
     private boolean dirty;
 
-    protected FuelTankMountedStorage(long capacity, FluidStack stack) {
-        super(CRMountedStorageTypesImpl.FUEL_TANK.get(), new Handler(capacity, stack));
+    protected FuelTankMountedStorage(MountedFluidStorageType<?> type, long capacity, FluidStack stack) {
+        super(type, new Handler(capacity, stack));
         this.wrapped.onChange = () -> this.dirty = true;
+    }
+
+    protected FuelTankMountedStorage(long capacity, FluidStack stack) {
+        this(CRMountedStorageTypesImpl.FUEL_TANK.get(), capacity, stack);
     }
 
     @Override
@@ -83,7 +87,7 @@ public class FuelTankMountedStorage extends WrapperMountedFluidStorage<Handler> 
 
     @Override
     public void afterSync(Contraption contraption, BlockPos localPos) {
-        BlockEntity be = contraption.getBlockEntityClientSide(localPos);
+        BlockEntity be = contraption.presentBlockEntities.get(localPos);
         if (!(be instanceof FuelTankBlockEntity tank))
             return;
 
@@ -102,9 +106,12 @@ public class FuelTankMountedStorage extends WrapperMountedFluidStorage<Handler> 
         return new FuelTankMountedStorage(inventory.getCapacity(), inventory.getFluid().copy());
     }
 
-    public static FuelTankMountedStorage fromLegacy(CompoundTag nbt) {
+    public static FuelTankMountedStorage fromLegacy(HolderLookup.Provider registries, CompoundTag nbt) {
         int capacity = nbt.getInt("Capacity");
-        FluidStack fluid = FluidStack.loadFluidStackFromNBT(nbt);
+        FluidStack fluid = FluidStack.parseOptional(registries, nbt);
+        if (capacity > 0 && fluid.getAmount() > capacity) {
+            fluid = fluid.copyWithAmount(capacity);
+        }
         return new FuelTankMountedStorage(capacity, fluid);
     }
 
@@ -113,7 +120,7 @@ public class FuelTankMountedStorage extends WrapperMountedFluidStorage<Handler> 
         };
 
         public Handler(long capacity, FluidStack stack) {
-            super(capacity, fluid -> LiquidFuelTrainHandler.isFuelForTanks(fluid.getFluid()));
+            super(capacity);
             Objects.requireNonNull(stack);
             this.setFluid(stack);
         }

@@ -27,7 +27,6 @@ pluginManagement {
 }
 
 include("common")
-//include("fabric")
-include("neoforge")
+include("fabric")
 
 rootProject.name = "Railway"

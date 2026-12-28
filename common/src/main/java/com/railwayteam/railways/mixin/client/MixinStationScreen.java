@@ -148,12 +148,12 @@ public abstract class MixinStationScreen extends AbstractStationScreen implement
         }
     }
 
-    @Inject(method = "renderWindow", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;II)V"))
+    @Inject(method = "renderWindow", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;II)V"), remap = true)
     private void renderLimitScrollBackdrop(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
         CRGuiTextures.STATION_LIMIT_OVERLAY.render(graphics, guiLeft + 89, guiTop + 103);
     }
 
-    @Inject(method = "removed", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/platform/services/NetworkHelper;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", ordinal = 0))
+    @Inject(method = "removed", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/platform/services/NetworkHelper;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", ordinal = 0), remap = true)
     private void sendLimitMode(CallbackInfo ci) {
         if (railways$limitMode != null)
             CatnipServices.NETWORK.sendToServer(new StationEditLimitPacket(blockEntity.getBlockPos(), railways$limitMode));

@@ -18,7 +18,8 @@
 
 package com.railwayteam.railways.util.fabric;
 
-import com.simibubi.create.AllPackets;
+import com.simibubi.create.content.trains.HonkPacket;
+import net.createmod.catnip.platform.CatnipServices;
 import com.simibubi.create.content.trains.HonkPacket;
 import com.simibubi.create.content.trains.entity.Train;
 
@@ -39,7 +40,7 @@ public class UtilsImpl {
     }
 
     public static void sendHonkPacket(Train train, boolean isHonk) {
-        AllPackets.getChannel().sendToClientsInCurrentServer(new HonkPacket(train, isHonk));
+        CatnipServices.NETWORK.sendToAllClients(new HonkPacket.Clientbound(train, isHonk));
     }
 
     public static void postChunkEventClient(LevelChunk chunk, boolean load) {

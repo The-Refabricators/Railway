@@ -18,6 +18,7 @@
 
 package com.railwayteam.railways.content.conductor.vent.fabric;
 
+import com.mojang.serialization.MapCodec;
 import com.railwayteam.railways.content.conductor.vent.VentBlock;
 
 import net.minecraft.core.BlockPos;
@@ -26,8 +27,15 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class VentBlockImpl extends VentBlock {
+    private static final MapCodec<VentBlockImpl> CODEC = simpleCodec(VentBlockImpl::new);
+
     public VentBlockImpl(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends VentBlock> codec() {
+        return CODEC;
     }
 
     @Override

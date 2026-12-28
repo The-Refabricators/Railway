@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2025 The Railways Team
+ * Copyright (c) 2025-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,9 +18,11 @@
 
 package com.railwayteam.railways.mixin.client;
 
+import java.util.function.Consumer;
+
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -38,7 +40,9 @@ import com.simibubi.create.content.trains.bogey.BogeyVisual;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraptionVisual;
 
+import dev.engine_room.flywheel.api.visual.DynamicVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import net.createmod.catnip.data.Couple;
 import net.minecraft.nbt.CompoundTag;
 
 @Mixin(CarriageContraptionVisual.class)
@@ -47,17 +51,13 @@ public abstract class MixinCarriageContraptionVisual extends ContraptionVisual<C
         super(ctx, entity, partialTick);
     }
 
-    @Shadow(remap = false)
-    @Final
-    public static int MAX_NUM_BOGEYS;
-
-    @Mutable
-    @Shadow(remap = false)
-    @Final
-    private BogeyVisual[] visuals;
+    @Shadow
+    @Nullable
+    private Couple<?> bogeys;
 
     @Shadow
-    private int numBogeys;
+    public abstract void _delete();
+
     @Unique
     private int railways$updateCount = 0;
 
@@ -77,15 +77,10 @@ public abstract class MixinCarriageContraptionVisual extends ContraptionVisual<C
     }
 
     @Inject(method = "beginFrame", at = @At("HEAD"), remap = false)
-    private void railways$refreshBogeys(CallbackInfo ci) {
+    private void railways$refreshBogeys(DynamicVisual.Context ctx, CallbackInfo ci) {
         if (IUpdateCount.outOfSync(this, (IUpdateCount) this.entity)) {
-            for (BogeyVisual visual : visuals) {
-                if (visual != null) {
-                    visual.delete();
-                }
-            }
-            visuals = new BogeyVisual[MAX_NUM_BOGEYS];
-            numBogeys = 0;
+            this._delete();
+            this.bogeys = null;
             this.railways$fromParent((IUpdateCount) this.entity);
         }
     }

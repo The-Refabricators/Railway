@@ -67,15 +67,6 @@ public class MixinRailwaySavedData implements RailwaySavedDataDuck {
         return railways$shadowKeys;
     }
 
-    @Inject(method = "lambda$load$5", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
-        cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT, remap = false)
-    private static void railways$deleteEmptyTrains(HolderLookup.Provider registries, RailwaySavedData sd,
-                                                   DimensionPalette dimensions, CompoundTag c,
-                                                   CallbackInfo ci, Train train) { // delete trains with 0 carriages
-        if (train.carriages.isEmpty()) // just don't add it to the list of trains
-            ci.cancel();
-    }
-
     @Inject(method = "load(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)Lcom/simibubi/create/content/trains/RailwaySavedData;", at = @At("RETURN"))
     private static void loadShadowTrains(CompoundTag nbt, HolderLookup.Provider registries, CallbackInfoReturnable<RailwaySavedData> cir) {
         RailwaySavedData sd = cir.getReturnValue();
@@ -88,6 +79,10 @@ public class MixinRailwaySavedData implements RailwaySavedDataDuck {
         var iter = self.trains.values().iterator();
         while (iter.hasNext()) {
             Train train = iter.next();
+            if (train.carriages.isEmpty()) {
+                iter.remove();
+                continue;
+            }
             ResourceLocation shadowKey = ((IShadowTrain) train).railways$getShadowKey();
             if (shadowKey != null) {
                 iter.remove();

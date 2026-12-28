@@ -40,7 +40,6 @@ import com.railwayteam.railways.registry.CRTags;
 import com.railwayteam.railways.util.AbstractionUtils;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.api.data.recipe.BaseRecipeProvider;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
 import net.createmod.catnip.data.Pair;
@@ -63,7 +62,7 @@ import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.ItemLike;
 
 @SuppressWarnings("unused")
-public class RailwaysStandardRecipeGen extends BaseRecipeProvider {
+public class RailwaysStandardRecipeGen extends RailwaysBaseRecipeProvider {
 
     GeneratedRecipe TRACK_COUPLER = create(CRBlocks.TRACK_COUPLER)
         .unlockedBy(Ingredients::railwayCasing)

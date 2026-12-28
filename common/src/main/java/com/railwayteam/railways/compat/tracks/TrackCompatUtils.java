@@ -53,6 +53,7 @@ import com.tterrag.registrate.util.nullness.NonNullConsumer;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -86,6 +87,12 @@ public abstract class TrackCompatUtils {
     }
 
     @ApiStatus.Internal
+    public static boolean isCompatTrackBlock(Block block) {
+        return block instanceof TrackBlock trackBlock
+            && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Railways.MOD_ID)
+            && !trackBlock.getMaterial().id.getNamespace().equals(Railways.MOD_ID);
+    }
+
     public static boolean mixinSkipLootLoading(ResourceLocation resourceLocation) {
         if (resourceLocation.getNamespace().equals(Railways.MOD_ID)) {
             for (String compatMod : TRACK_COMPAT_MODS) {

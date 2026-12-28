@@ -26,18 +26,18 @@ import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.base.data.compat.emi.EmiRecipeDefaultsGen;
 import com.railwayteam.railways.base.data.recipe.EnumRecipeList.PalettesRecipeList;
 import com.railwayteam.railways.registry.CRPalettes.Styles;
-import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeBuilder;
-import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeGen;
+import com.simibubi.create.foundation.data.recipe.MechanicalCraftingRecipeBuilder;
 
 import net.createmod.catnip.registry.RegisteredObjectsHelper;
 import net.minecraft.core.HolderLookup.Provider;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 @SuppressWarnings("unused")
-public class RailwaysMechanicalCraftingRecipeGen extends MechanicalCraftingRecipeGen {
+public class RailwaysMechanicalCraftingRecipeGen extends RailwaysBaseRecipeProvider {
     PalettesRecipeList BOILERS = new PalettesRecipeList(color -> create$(() -> Styles.BOILER.get(color).get())
         .returns(4)
         .setEmiDefault(color.isNetherite())
@@ -88,6 +88,11 @@ public class RailwaysMechanicalCraftingRecipeGen extends MechanicalCraftingRecip
 
     public RailwaysMechanicalCraftingRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
         super(output, registries, Railways.MOD_ID);
+    }
+
+    @Override
+    public String getName() {
+        return "Steam 'n' Rails Mechanical Crafting Recipes";
     }
 
     GeneratedRecipeBuilder create$(Supplier<ItemLike> result) {

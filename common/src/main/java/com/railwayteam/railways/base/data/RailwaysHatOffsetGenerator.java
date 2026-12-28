@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class RailwaysHatOffsetGenerator extends TrainHatInfoProvider {
     public RailwaysHatOffsetGenerator(PackOutput output, CompletableFuture<Provider> registries) {
-        super(output, registries);
+        super(output);
     }
 
     @Override

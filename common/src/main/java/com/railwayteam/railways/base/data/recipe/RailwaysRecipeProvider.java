@@ -25,14 +25,16 @@ import com.railwayteam.railways.content.buffer.single_deco.LinkPinBlock;
 import com.railwayteam.railways.content.palettes.PalettesColor;
 import com.railwayteam.railways.content.palettes.painting.PaintFluid;
 import com.railwayteam.railways.multiloader.CommonTags;
-import com.railwayteam.railways.multiloader.fluid.MultiloaderFluidStack;
 import com.railwayteam.railways.registry.CRBlocks;
 import com.railwayteam.railways.registry.CRFluids;
 import com.railwayteam.railways.registry.CRItems;
 import com.railwayteam.railways.registry.CRTags;
+import com.railwayteam.railways.registry.CRDataComponents;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.simibubi.create.AllTags;
+import com.simibubi.create.foundation.fluid.FluidIngredient;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -44,7 +46,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 public abstract class RailwaysRecipeProvider {
     private RailwaysRecipeProvider() {}
@@ -60,15 +62,15 @@ public abstract class RailwaysRecipeProvider {
         }
 
         public static TagKey<Item> ironNugget() {
-            return CommonMetal.IRON.nuggets;
+            return Tags.Items.NUGGETS_IRON;
         }
 
         public static TagKey<Item> ironIngot() {
-            return CommonMetal.IRON.ingots;
+            return Tags.Items.INGOTS_IRON;
         }
 
         public static TagKey<Item> zincNugget() {
-            return CommonMetal.ZINC.nuggets;
+            return AllTags.commonItemTag("zinc_nuggets");
         }
 
         public static ItemLike girder() {
@@ -80,7 +82,7 @@ public abstract class RailwaysRecipeProvider {
         }
 
         public static TagKey<Item> ironSheet() {
-            return CommonMetal.IRON.plates;
+            return AllTags.commonItemTag("iron_plates");
         }
 
         public static TagKey<Item> fence() {
@@ -124,11 +126,11 @@ public abstract class RailwaysRecipeProvider {
         }
 
         public static TagKey<Item> copperIngot() {
-            return CommonMetal.COPPER.ingots;
+            return Tags.Items.INGOTS_COPPER;
         }
 
         public static TagKey<Item> brassNugget() {
-            return CommonMetal.BRASS.nuggets;
+            return AllTags.commonItemTag("brass_nuggets");
         }
 
         public static ItemLike phantomMembrane() {
@@ -144,7 +146,7 @@ public abstract class RailwaysRecipeProvider {
         }
 
         public static TagKey<Item> brassSheet() {
-            return CommonMetal.BRASS.plates;
+            return AllTags.commonItemTag("brass_plates");
         }
 
         public static TagKey<Item> woodenSlab() {
@@ -179,16 +181,14 @@ public abstract class RailwaysRecipeProvider {
             return CRTags.AllItemTags.BINDING_AGENTS.tag;
         }
 
-        public static SizedFluidIngredient palettesPaint(@NotNull PalettesColor color, long amount) {
-            return MultiloaderFluidStack.create(
-                CRFluids.PAINT.getSource(),
-                amount,
-                PaintFluid.patchColor(color)
-            ).asFluidIngredient();
+        public static FluidIngredient palettesPaint(@NotNull PalettesColor color, long amount) {
+            FluidStack stack = new FluidStack((net.minecraft.world.level.material.Fluid) CRFluids.PAINT.getSource(), amount);
+            stack.set(CRDataComponents.PAINT_COLOR, color);
+            return FluidIngredient.fromFluidStack(stack);
         }
 
         public static TagKey<Item> brassIngot() {
-            return CommonMetal.BRASS.ingots;
+            return AllTags.commonItemTag("brass_ingots");
         }
 
         public static ItemLike shaft() {

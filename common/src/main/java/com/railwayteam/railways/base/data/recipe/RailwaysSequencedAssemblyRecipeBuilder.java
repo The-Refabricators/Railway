@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2024 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,18 +18,25 @@
 
 package com.railwayteam.railways.base.data.recipe;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.railwayteam.railways.Railways;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeBuilder;
 import com.simibubi.create.content.trains.track.TrackMaterial;
+import com.simibubi.create.foundation.data.recipe.RecipeOutputConditions;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-
 /**
- * Extends Create's Fabric recipe builder with Forge conditional recipe support as well.
+ * Extends Create's Fabric recipe builder with optional-mod resource conditions.
  */
 public class RailwaysSequencedAssemblyRecipeBuilder extends SequencedAssemblyRecipeBuilder {
+    private final List<ResourceCondition> railways$conditions = new ArrayList<>();
+
     public RailwaysSequencedAssemblyRecipeBuilder(ResourceLocation id) {
         super(id);
     }
@@ -43,8 +50,13 @@ public class RailwaysSequencedAssemblyRecipeBuilder extends SequencedAssemblyRec
     public RailwaysSequencedAssemblyRecipeBuilder conditionalMaterial(TrackMaterial trackMaterial) {
         String namespace = trackMaterial.id.getNamespace();
         if (!Railways.MOD_ID.equals(namespace)) {
-            recipeConditions.add(new ModLoadedCondition(namespace));
+            railways$conditions.add(ResourceConditions.allModsLoaded(namespace));
         }
         return this;
+    }
+
+    @Override
+    public void build(RecipeOutput consumer) {
+        super.build(RecipeOutputConditions.wrap(consumer, railways$conditions));
     }
 }

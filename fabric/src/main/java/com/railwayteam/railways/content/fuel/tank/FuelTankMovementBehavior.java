@@ -34,7 +34,7 @@ public class FuelTankMovementBehavior implements MovementBehaviour {
         if (!context.world.isClientSide)
             return;
 
-        BlockEntity be = context.contraption.getOrCreateClientContraptionLazy().getBlockEntity(context.localPos);
+        BlockEntity be = context.contraption.presentBlockEntities.get(context.localPos);
         if (be instanceof FuelTankBlockEntity fuelTank) {
             fuelTank.getFluidLevel().tickChaser();
         }

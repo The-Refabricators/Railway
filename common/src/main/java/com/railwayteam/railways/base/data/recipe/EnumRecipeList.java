@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.railwayteam.railways.base.EnumFilledList;
 import com.railwayteam.railways.content.palettes.PalettesColor;
-import com.simibubi.create.api.data.recipe.BaseRecipeProvider.GeneratedRecipe;
+import com.simibubi.create.foundation.data.recipe.CreateRecipeProvider.GeneratedRecipe;
 
 import net.minecraft.world.item.DyeColor;
 

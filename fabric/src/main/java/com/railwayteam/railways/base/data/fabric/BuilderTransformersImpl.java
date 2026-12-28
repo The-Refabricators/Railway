@@ -83,7 +83,7 @@ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
 import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
-import io.github.fabricators_of_create.porting_lib.models.generators.block.BlockModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.BlockModelBuilder;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.client.renderer.RenderType;
@@ -202,7 +202,7 @@ public class BuilderTransformersImpl {
             .forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(p.models().getExistingFile(state.getValue(CONDUCTOR_VISIBLE) ?
                     Railways.asResource("block/copycat_vent_visible") :
-                    new ResourceLocation("block/air")))
+                    ResourceLocation.parse("block/air")))
                 .build()));
     }
 

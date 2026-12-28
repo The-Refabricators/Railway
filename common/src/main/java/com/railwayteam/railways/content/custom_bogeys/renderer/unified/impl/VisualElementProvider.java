@@ -27,19 +27,49 @@ import com.railwayteam.railways.content.custom_bogeys.renderer.unified.ElementPr
 import com.railwayteam.railways.content.custom_bogeys.renderer.unified.ScrollHandle;
 import com.simibubi.create.content.processing.burner.ScrollTransformedInstance;
 import com.simibubi.create.foundation.render.AllInstanceTypes;
-import com.simibubi.create.foundation.render.SpecialModels;
 
+import dev.engine_room.flywheel.api.material.CardinalLightingMode;
+import dev.engine_room.flywheel.api.material.LightShader;
+import dev.engine_room.flywheel.api.model.Model;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
+import dev.engine_room.flywheel.lib.material.LightShaders;
+import dev.engine_room.flywheel.lib.material.SimpleMaterial;
+import dev.engine_room.flywheel.lib.model.ModelUtil;
+import dev.engine_room.flywheel.lib.model.baked.BakedModelBuilder;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.Affine;
+import dev.engine_room.flywheel.lib.util.RendererReloadCache;
 import net.createmod.catnip.data.Pair;
 import net.createmod.catnip.render.SpriteShiftEntry;
 
 class VisualElementProvider implements ElementProvider<TransformedInstance> {
     @SuppressWarnings("unchecked")
     private static final Affine<TransformedInstance>[] EMPTY = new Affine[0];
+
+    private static final RendererReloadCache<Key, Model> SMOOTH = new RendererReloadCache<>(VisualElementProvider::buildSmooth);
+
+    private static Model buildSmooth(Key key) {
+        return new BakedModelBuilder(key.partial.get())
+            .materialFunc((renderType, aBoolean) -> {
+                var material = ModelUtil.getMaterial(renderType, aBoolean);
+                if (material == null) {
+                    return null;
+                }
+                return SimpleMaterial.builderOf(material)
+                    .light(key.light)
+                    .cardinalLightingMode(key.cardinalLightingMode)
+                    .build();
+            })
+            .build();
+    }
+
+    private static Model smoothLit(PartialModel model) {
+        return SMOOTH.get(new Key(model, LightShaders.SMOOTH, CardinalLightingMode.ENTITY));
+    }
+
+    private record Key(PartialModel partial, LightShader light, CardinalLightingMode cardinalLightingMode) {}
 
     private VisualizationContext ctx;
     private final List<TransformedInstance> instances;
@@ -56,7 +86,7 @@ class VisualElementProvider implements ElementProvider<TransformedInstance> {
         }
 
         TransformedInstance instance = ctx.instancerProvider()
-            .instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(model))
+            .instancer(InstanceTypes.TRANSFORMED, smoothLit(model))
             .createInstance();
         instances.add(instance);
         return instance;
@@ -74,7 +104,7 @@ class VisualElementProvider implements ElementProvider<TransformedInstance> {
 
         TransformedInstance[] result = new TransformedInstance[count];
         ctx.instancerProvider()
-            .instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(model))
+            .instancer(InstanceTypes.TRANSFORMED, smoothLit(model))
             .createInstances(result);
         instances.addAll(Arrays.asList(result));
         return result;
@@ -87,7 +117,7 @@ class VisualElementProvider implements ElementProvider<TransformedInstance> {
         }
 
         ScrollTransformedInstance result = ctx.instancerProvider()
-            .instancer(AllInstanceTypes.SCROLLING_TRANSFORMED, SpecialModels.smoothLit(model))
+            .instancer(AllInstanceTypes.SCROLLING_TRANSFORMED, smoothLit(model))
             .createInstance()
             .setSpriteShift(shift);
         instances.add(result);

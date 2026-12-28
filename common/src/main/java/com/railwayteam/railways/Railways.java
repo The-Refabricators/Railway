@@ -35,6 +35,7 @@ import com.railwayteam.railways.multiloader.CommandRegistrar;
 import com.railwayteam.railways.multiloader.Loader;
 import com.railwayteam.railways.registry.CRCommands;
 import com.railwayteam.railways.registry.CRPackets;
+import com.railwayteam.railways.registry.CRPotatoProjectileTypes;
 import com.railwayteam.railways.util.Utils;
 import com.simibubi.create.CreateBuildInfo;
 import com.simibubi.create.foundation.data.CreateRegistrate;
@@ -110,6 +111,8 @@ public class Railways {
 
         registerCommands(CRCommands::register);
         CRPackets.register();
+        CRPotatoProjectileTypes.registerBlockHitActions();
+        ModSetupLate.registerAdvancements();
 
         // everything should be registered (or at least loaded) by now.
         MultiRegistryCallback.enableFinalizers();

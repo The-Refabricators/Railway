@@ -18,12 +18,13 @@
 
 package com.railwayteam.railways.mixin.client;
 
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.railwayteam.railways.content.custom_tracks.phantom.PhantomSpriteManager;
 import com.railwayteam.railways.mixin_interfaces.IHasTrackCasing;
 import com.railwayteam.railways.registry.CRBlockPartials;
@@ -38,7 +39,6 @@ import com.simibubi.create.content.trains.track.TrackShape;
 import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.RenderedTrackOverlayType;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import dev.engine_room.flywheel.lib.transform.Affine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.level.BlockGetter;
@@ -48,55 +48,63 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MixinTrackBlockClient {
     @Inject(
         method = "prepareTrackOverlay",
-        at = @At(
-            value = "INVOKE_ASSIGN",
-            target = "Ldev/engine_room/flywheel/lib/transform/Affine;translate(FFF)Ldev/engine_room/flywheel/lib/transform/Translate;",
-            ordinal = 0
-        ),
-        remap = false
-    ) // Yeah, it's nice to shift the overlays up, but don't crash the game for it.
-    private <Self extends Affine<Self>> void bezierShiftTrackOverlay(Affine<Self> affine, BlockGetter world, BlockPos pos, BlockState state, BezierTrackPointLocation bezierPoint, AxisDirection direction, RenderedTrackOverlayType type, CallbackInfoReturnable<PartialModel> cir, @Local BezierConnection bc) {
-        IHasTrackCasing casingBc = (IHasTrackCasing) bc;
-        if (bc.getMaterial().trackType == CRTrackType.MONORAIL) {
-            affine.translate(0, 14 / 16f, 0);
-            return;
+        at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/track/TrackRenderer;getModelAngles(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;", shift = At.Shift.BEFORE)
+    )
+    private void railways$shiftTrackOverlay(BlockGetter world, BlockPos pos, BlockState state, @Nullable BezierTrackPointLocation bezierPoint,
+                                            AxisDirection direction, PoseStack ms, RenderedTrackOverlayType type,
+                                            CallbackInfoReturnable<PartialModel> cir) {
+        BezierConnection bc = null;
+        if (bezierPoint != null && world.getBlockEntity(pos) instanceof TrackBlockEntity trackTE) {
+            bc = trackTE.getConnections().get(bezierPoint.curveTarget());
         }
-        // Don't shift up if the curve is a slope and the casing is under the track, rather than in it
-        if (casingBc.railways$getTrackCasing() != null) {
-            if (bc.bePositions.getFirst().getY() == bc.bePositions.getSecond().getY()) {
-                affine.translate(0, 1 / 16f, 0);
-            } else if (!casingBc.railways$isAlternate()) {
-                affine.translate(0, 4 / 16f, 0);
-            }
-        }
-    }
 
-    @Inject(method = "prepareTrackOverlay", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/track/TrackRenderer;getModelAngles(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;", remap = true), remap = true)
-    private <Self extends Affine<Self>> void blockShiftTrackOverlay(Affine<Self> affine, BlockGetter world, BlockPos pos, BlockState state, BezierTrackPointLocation bezierPoint, AxisDirection direction, RenderedTrackOverlayType type, CallbackInfoReturnable<PartialModel> cir) {
-        if (bezierPoint == null && state.getBlock() instanceof TrackBlock trackBlock && trackBlock.getMaterial().trackType == CRTrackMaterials.CRTrackType.MONORAIL) {
-            affine.translate(0, 14 / 16f, 0);
+        if (bc != null) {
+            IHasTrackCasing casingBc = (IHasTrackCasing) bc;
+            if (bc.getMaterial().trackType == CRTrackType.MONORAIL) {
+                ms.translate(0, 14 / 16f, 0);
+                return;
+            }
+            if (casingBc.railways$getTrackCasing() != null) {
+                if (bc.bePositions.getFirst().getY() == bc.bePositions.getSecond().getY()) {
+                    ms.translate(0, 1 / 16f, 0);
+                } else if (!casingBc.railways$isAlternate()) {
+                    ms.translate(0, 4 / 16f, 0);
+                }
+            }
             return;
         }
-        if (bezierPoint == null && world.getBlockEntity(pos) instanceof TrackBlockEntity trackTE && state.getBlock() instanceof TrackBlock trackBlock) {
-            IHasTrackCasing casingTE = (IHasTrackCasing) trackTE;
-            TrackShape shape = state.getValue(TrackBlock.SHAPE);
-            if (casingTE.railways$getTrackCasing() != null) {
-                CRBlockPartials.TrackCasingSpec spec = CRBlockPartials.TRACK_CASINGS.get(shape);
-                TrackType trackType = trackBlock.getMaterial().trackType;
-                if (spec != null)
-                    affine.translate(
-                        spec.getXShift(trackType),
-                        (spec.getTopSurfacePixelHeight(trackType, casingTE.railways$isAlternate()) - 2) / 16f,
-                        spec.getZShift(trackType)
-                    );
+
+        if (state.getBlock() instanceof TrackBlock trackBlock) {
+            if (trackBlock.getMaterial().trackType == CRTrackType.MONORAIL) {
+                ms.translate(0, 14 / 16f, 0);
+                return;
+            }
+            if (world.getBlockEntity(pos) instanceof TrackBlockEntity trackTE) {
+                IHasTrackCasing casingTE = (IHasTrackCasing) trackTE;
+                TrackShape shape = state.getValue(TrackBlock.SHAPE);
+                if (casingTE.railways$getTrackCasing() != null) {
+                    CRBlockPartials.TrackCasingSpec spec = CRBlockPartials.TRACK_CASINGS.get(shape);
+                    TrackType trackType = trackBlock.getMaterial().trackType;
+                    if (spec != null)
+                        ms.translate(
+                            spec.getXShift(trackType),
+                            (spec.getTopSurfacePixelHeight(trackType, casingTE.railways$isAlternate()) - 2) / 16f,
+                            spec.getZShift(trackType)
+                        );
+                }
             }
         }
     }
 
     @Inject(method = "prepareTrackOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(D)I"), cancellable = true)
-    private <Self extends Affine<Self>> void skipInvisiblePhantoms(Affine<Self> affine, BlockGetter world, BlockPos pos, BlockState state, BezierTrackPointLocation bezierPoint, AxisDirection direction, RenderedTrackOverlayType type, CallbackInfoReturnable<PartialModel> cir, @Local BezierConnection bc) {
-        if (bc.getMaterial() == CRTrackMaterials.PHANTOM && !PhantomSpriteManager.isVisible()) {
-            affine.scale(0);
+    private void railways$skipInvisiblePhantoms(BlockGetter world, BlockPos pos, BlockState state, @Nullable BezierTrackPointLocation bezierPoint,
+                                                AxisDirection direction, PoseStack ms, RenderedTrackOverlayType type,
+                                                CallbackInfoReturnable<PartialModel> cir) {
+        if (bezierPoint == null || !(world.getBlockEntity(pos) instanceof TrackBlockEntity trackTE))
+            return;
+        BezierConnection bc = trackTE.getConnections().get(bezierPoint.curveTarget());
+        if (bc != null && bc.getMaterial() == CRTrackMaterials.PHANTOM && !PhantomSpriteManager.isVisible()) {
+            ms.scale(0, 0, 0);
             cir.setReturnValue(null);
         }
     }

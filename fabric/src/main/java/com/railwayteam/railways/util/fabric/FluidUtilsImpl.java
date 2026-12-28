@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2024 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,12 +20,12 @@ package com.railwayteam.railways.util.fabric;
 
 import com.railwayteam.railways.annotation.multiloader.ImplClass;
 import com.railwayteam.railways.content.fuel.tank.FuelTankBlockEntity;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 
@@ -53,7 +53,8 @@ public class FluidUtilsImpl {
         return fluid;
     }
 
-    public static void addFluidOutput(ProcessingRecipeBuilder<ProcessingRecipe<?>> b, Fluid fluid, long amount, @Nullable CompoundTag nbt) {
-        b.withFluidOutputs(new FluidStack(fluid, amount, nbt));
+    public static void addFluidOutput(ProcessingRecipeBuilder<?> b, Fluid fluid, long amount, @Nullable DataComponentPatch patch) {
+        b.withFluidOutputs(new FluidStack(BuiltInRegistries.FLUID.wrapAsHolder(fluid), amount,
+            patch == null ? DataComponentPatch.EMPTY : patch));
     }
 }

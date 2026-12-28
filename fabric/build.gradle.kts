@@ -31,6 +31,7 @@ loom {
             vmArg("-Dfabric-api.datagen.output-dir=${common.file("src/generated/resources")}")
             vmArg("-Dfabric-api.datagen.modid=railways")
             vmArg("-Dporting_lib.datagen.existing_resources=${common.file("src/main/resources")}")
+            vmArg("-Dporting_lib.datagen.existing-mod=create")
 
             environmentVariable("DATAGEN", "TRUE")
         }
@@ -41,10 +42,38 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${"fabric_loader_version"()}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}")
 
-    // Create - dependencies are added transitively
-    modImplementation("com.simibubi.create:create-fabric:${"create_fabric_version"()}")
+    // Create Refabricated and its dependencies are added transitively
+    modImplementation("com.simibubi.create:create-fabric-${"minecraft_version"()}:${"create_fabric_version"()}")
 
     modImplementation("net.createmod.ponder:Ponder-Fabric-${"minecraft_version"()}:${"ponder_version"()}")
+
+    listOf(
+        "accessors",
+        "base",
+        "blocks",
+        "client_events",
+        "common",
+        "conditions",
+        "config",
+        "core",
+        "data",
+        "entity",
+        "extensions",
+        "fluids",
+        "gui_utils",
+        "item_abilities",
+        "lazy_registration",
+        "level_events",
+        "mixin_extensions",
+        "model_loader",
+        "models",
+        "obj_loader",
+        "render_types",
+        "tags",
+    ).forEach { module ->
+        modImplementation("io.github.fabricators_of_create.Porting-Lib:$module:3.1.0-beta.54+1.21.1")
+    }
+    modImplementation("io.github.fabricators_of_create.Porting-Lib:transfer:3.1.0-beta.65+1.21.1")
 
     // Fabric ASM (enum extension etc)
     modImplementation("com.github.Chocohead:Fabric-ASM:v2.3") {
@@ -59,45 +88,13 @@ dependencies {
     modCompileOnly("dev.emi:emi-fabric:${"emi_version"()}:api") { isTransitive = false }
     modLocalRuntime("dev.emi:emi-fabric:${"emi_version"()}")
 
+    // JEI is needed in dev runtime for EMI's Jemi integration and mixin audit
+    modLocalRuntime("mezz.jei:jei-${"minecraft_version"()}-fabric:${"jei_version"()}")
+
     modCompileOnly("de.maxhenkel.voicechat:voicechat-api:${"voicechat_api_version"()}")
 
-    if ("enable_simple_voice_chat"().toBoolean()) {
-        modLocalRuntime("maven.modrinth:simple-voice-chat:fabric-${"voicechat_version"()}")
-    }
-
-    // mod compat for tracks
-    if ("enable_hexcasting"().toBoolean()) {
-        modLocalRuntime("at.petra-k.paucal:paucal-fabric-${"minecraft_version"()}:${"paucal_version"()}")
-        modLocalRuntime("at.petra-k.hexcasting:hexcasting-fabric-${"minecraft_version"()}:${"hexcasting_version"()}")
-        modLocalRuntime("vazkii.patchouli:Patchouli:${"minecraft_version"()}-${"patchouli_version"()}-FABRIC")
-    }
-
-    if ("enable_byg"().toBoolean()) {
-        modLocalRuntime("maven.modrinth:biomesyougo:${"byg_version"()}-fabric")
-        modLocalRuntime("maven.modrinth:terrablender:${"terrablender_version_fabric"()}")
-        modLocalRuntime("maven.modrinth:geckolib:${"geckolib_version_fabric"()}")
-        modLocalRuntime("maven.modrinth:corgilib:${"corgilib_version_fabric"()}")
-    }
-
-    if ("enable_natures_spirit"().toBoolean()) {
-        modLocalRuntime("maven.modrinth:natures-spirit:${"natures_spirit_version"()}")
-    }
-
-    if ("enable_tweakeroo"().toBoolean()) {
-        modLocalRuntime("curse.maven:tweakeroo-297344:${"tweakeroo_version"()}")
-        modLocalRuntime("curse.maven:malilib-303119:${"malilib_version"()}")
-    }
-
-    if ("enable_sodium_rubidium"().toBoolean()) {
-        modLocalRuntime("maven.modrinth:sodium:${"sodium_version"()}")
-        modLocalRuntime("org.joml:joml:1.10.2")
-        modLocalRuntime("maven.modrinth:indium:${"indium_version"()}")
-    }
-    if ("enable_iris"().toBoolean()) {
-        modLocalRuntime("maven.modrinth:iris:${"iris_version"()}")
-        modLocalRuntime("org.anarres:jcpp:1.4.14")
-        modLocalRuntime("io.github.douira:glsl-transformer:2.0.0-pre13")
-    }
+    modCompileOnly("dev.ryanhcode.sable:sable-common-${"minecraft_version"()}:${"sable_version"()}")
+    modCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${"minecraft_version"()}:${"sable_companion_version"()}")
 
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${"mixin_extras_version"()}")!!)!!
     implementation(include("io.github.llamalad7:mixinextras-fabric:${"mixin_extras_version"()}")!!)!!

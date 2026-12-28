@@ -23,6 +23,7 @@ import com.railwayteam.railways.content.palettes.painting.PaintFluid;
 import com.railwayteam.railways.content.palettes.painting.PaintPitcherItem;
 import com.railwayteam.railways.content.palettes.painting.PitcherColor;
 import com.railwayteam.railways.registry.CRFluids;
+import com.simibubi.create.infrastructure.fabric.transfer.TransferUtil;
 
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -30,7 +31,6 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 
@@ -67,7 +67,7 @@ class PaintPitcherFluidStorage implements SingleSlotStorage<FluidVariant> {
         if (!CRFluids.PAINT.get().isSame(resource.getFluid()))
             return null;
 
-        PalettesColor fluidColor = PaintFluid.getColor(resource.getNbt()).orElse(null);
+        PalettesColor fluidColor = PaintFluid.getColor(resource.getComponentMap()).orElse(null);
         if (fluidColor == null)
             return null;
 
@@ -147,9 +147,9 @@ class PaintPitcherFluidStorage implements SingleSlotStorage<FluidVariant> {
         if (item.getLevels(stack) == 0) return FluidVariant.blank();
 
         PalettesColor color = item.getColor();
-        return color == null ? FluidVariant.of(Fluids.WATER) : FluidVariant.of(
+        return color == null ? FluidVariant.of(Fluids.WATER) : TransferUtil.fluidVariantOf(
             CRFluids.PAINT.get().getSource(),
-            PaintFluid.setColor(new CompoundTag(), item.getColor())
+            PaintFluid.patchColor(item.getColor())
         );
     }
 

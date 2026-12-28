@@ -29,13 +29,14 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public class CRContainerTypes {
     private static final CreateRegistrate REGISTRATE = Railways.registrate();
 
     public static final MenuEntry<MountedToolboxContainer> MOUNTED_TOOLBOX = register(
         "mounted_toolbox",
-        MountedToolboxContainer::new,
+        (type, id, inv, data) -> new MountedToolboxContainer(type, id, inv, (RegistryFriendlyByteBuf) data),
         () -> MountedToolboxScreen::create
     );
 

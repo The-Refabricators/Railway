@@ -40,11 +40,11 @@ public class RailwaysEmiPlugin implements EmiPlugin {
         for (PalettesColor color : PalettesColor.values()) {
             if (color.isNetherite()) continue;
 
-            registry.setDefaultComparison(CRFluids.PAINT.get().getSource(), Comparison.compareNbt());
+            registry.setDefaultComparison(CRFluids.PAINT.get().getSource(), Comparison.compareComponents());
 
             String path = "create/filling/railways/empty_paint_pitcher/with/railways/paint/" + color.getSerializedName();
             registry.addRecipe(new SpoutEmiRecipe(
-                new ProcessingRecipeBuilder<>(FillingRecipe::new, new ResourceLocation("emi", path))
+                new ProcessingRecipeBuilder<>(FillingRecipe::new, ResourceLocation.fromNamespaceAndPath("emi", path))
                     .withItemIngredients(Ingredient.of(CRItems.EMPTY_PAINT_PITCHER))
                     .withFluidIngredients(palettesPaint(color, PaintPitcherItem.FLUID_PER_LEVEL * PaintPitcherItem.MAX_LEVELS))
                     .withSingleItemOutput(CRItems.PAINT_PITCHERS.get(color).asStack())

@@ -1,6 +1,6 @@
 /*
  * Steam 'n' Rails
- * Copyright (c) 2022-2024 The Railways Team
+ * Copyright (c) 2022-2026 The Railways Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,26 +18,31 @@
 
 package com.railwayteam.railways.fabric.mixin;
 
-import com.google.common.collect.Iterators;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.railwayteam.railways.registry.CRTags;
-import com.simibubi.create.content.trains.entity.Train;
-
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import java.util.function.Predicate;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.Iterator;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.railwayteam.railways.registry.CRTags;
+import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.infrastructure.fabric.transfer.TransferUtil;
+
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.ResourceAmount;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
 @Mixin(Train.class)
 public class TrainMixin {
     @SuppressWarnings("unchecked")
-    @ModifyExpressionValue(method = "burnFuel", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/contraption/storage/item/MountedItemStorageWrapper;nonEmptyViews()Ljava/lang/Iterable;"), remap = false)
-    private <T> Iterable<? extends StorageView<T>> railways$disableFuelConsumptionBasedOnTag(Iterable<? extends StorageView<T>> original) {
-        return () -> (Iterator<StorageView<T>>) Iterators.filter(original.iterator(), it ->
-            !((ItemVariant) it.getResource()).getItem().getDefaultInstance().is(CRTags.AllItemTags.NOT_TRAIN_FUEL.tag)
-        );
+    @WrapOperation(method = "burnFuel", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/infrastructure/fabric/transfer/TransferUtil;extractMatching(Lnet/fabricmc/fabric/api/transfer/v1/storage/Storage;Ljava/util/function/Predicate;JLnet/fabricmc/fabric/api/transfer/v1/transaction/TransactionContext;)Lnet/fabricmc/fabric/api/transfer/v1/storage/base/ResourceAmount;"), remap = false)
+    private static <T> ResourceAmount<T> railways$disableFuelConsumptionBasedOnTag(Storage<T> storage, Predicate<T> predicate,
+                                                                                 long maxAmount, TransactionContext ctx,
+                                                                                 Operation<ResourceAmount<T>> original) {
+        Predicate<T> filtered = variant -> predicate.test(variant) && !(variant instanceof ItemVariant itemVariant
+            && itemVariant.getItem().getDefaultInstance().is(CRTags.AllItemTags.NOT_TRAIN_FUEL.tag));
+        return original.call(storage, filtered, maxAmount, ctx);
     }
 }
