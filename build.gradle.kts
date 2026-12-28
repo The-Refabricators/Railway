@@ -20,7 +20,6 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import dev.architectury.plugin.ArchitectPluginExtension
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
-import me.modmuss50.mpp.ModPublishExtension
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import net.fabricmc.loom.task.RemapJarTask
 import org.objectweb.asm.ClassReader
@@ -33,19 +32,13 @@ import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
 import java.util.zip.Deflater
-import dev.ithundxr.silk.ChangelogText
-import me.modmuss50.mpp.ReleaseType
 
 plugins {
     java
-    `maven-publish`
     id("architectury-plugin") version "3.4-SNAPSHOT"
     id("dev.architectury.loom") version "1.11.+" apply false
-    id("me.modmuss50.mod-publish-plugin") version "2.2.0" apply false // https://github.com/modmuss50/mod-publish-plugin
     id("com.github.johnrengelman.shadow") version "8.1.1" apply false
-    id("dev.ithundxr.silk") version "0.11.+" // https://github.com/IThundxr/silk
     id("net.kyori.blossom") version "2.1.0" apply false // https://github.com/KyoriPowered/blossom
-    id("org.jetbrains.gradle.plugin.idea-ext") version "1.1.8" // https://github.com/JetBrains/gradle-idea-ext-plugin
 }
 
 println("Steam 'n' Rails v${"mod_version"()}")
@@ -76,7 +69,6 @@ architectury {
 allprojects {
     apply(plugin = "java")
     apply(plugin = "architectury-plugin")
-    apply(plugin = "maven-publish")
 
     java {
         toolchain {
@@ -114,13 +106,7 @@ subprojects {
 
     setupRepositories()
 
-    val capitalizedName = {
-        if (project.name == "neoforge") {
-            "NeoForge"
-        } else {
-            project.name.replaceFirstChar { it.titlecase() }
-        }
-    }();
+    val capitalizedName = project.name.replaceFirstChar { it.titlecase() }
 
     val loom = project.extensions.getByType<LoomGradleExtensionAPI>()
     loom.apply {
@@ -154,36 +140,12 @@ subprojects {
         //implementation("org.vineflower:vineflower:1.10.0")
     }
 
-    publishing {
-        publications {
-            create<MavenPublication>("maven${capitalizedName}") {
-                artifactId = "${"archives_base_name"()}-${project.name}-${"minecraft_version"()}"
-                from(components["java"])
-            }
-        }
-
-        repositories {
-            val mavenToken = System.getenv("MAVEN_TOKEN")
-            val maven = if (isRelease) "releases" else "snapshots"
-            if (mavenToken != null && mavenToken.isNotEmpty()) {
-                maven {
-                    url = uri("https://maven.ithundxr.dev/${maven}")
-                    credentials {
-                        username = "railways-github"
-                        password = mavenToken
-                    }
-                }
-            }
-        }
-    }
-
     // from here down is platform configuration
     if(project.path == ":common") {
         return@subprojects
     }
 
     apply(plugin = "com.github.johnrengelman.shadow")
-    apply(plugin = "me.modmuss50.mod-publish-plugin")
 
     architectury {
         platformSetupLoomIde()
@@ -229,13 +191,6 @@ subprojects {
             include("resourcepacks/", "railways.accesswidener")
         }
 
-        val createNeoForgeVersion = "create_neoforge_version"().split("-")[0] // cut off build number
-        val createNeoForgeUpperBounds = {
-            val parts = createNeoForgeVersion.split(".").map { it.toInt() }
-            val newMinor = parts[1] + 1
-            "${parts[0]}.$newMinor.0"
-        }()
-
         // set up properties for filling into metadata
         val properties = mapOf(
             "version" to version,
@@ -243,16 +198,13 @@ subprojects {
             "fabric_api_version" to "fabric_api_version"(),
             "fabric_loader_version" to "fabric_loader_version"(),
             "voicechat_api_version" to "voicechat_api_version"(),
-            "neoforge_version" to "neoforge_version"(),
-            "create_neoforge_version" to createNeoForgeVersion,
-            "create_neoforge_upper_bounds" to createNeoForgeUpperBounds,
             "create_fabric_version" to "create_fabric_version"(),
             "create_fabric_version_range" to "create_fabric_version_range"(),
         )
 
         inputs.properties(properties)
 
-        filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml")) {
+        filesMatching("fabric.mod.json") {
             expand(properties)
         }
     }
@@ -281,61 +233,6 @@ subprojects {
         }
     }
 
-    val isFabric = project.name == "fabric"
-    val releaseType =
-        if (version.toString().contains("alpha")) {
-            ReleaseType.ALPHA;
-        } else if (version.toString().contains("beta")) {
-            ReleaseType.BETA;
-        } else {
-            ReleaseType.STABLE;
-        }
-    configure<ModPublishExtension> {
-        file.set(remapJar.get().archiveFile)
-        version.set(project.version.toString())
-        changelog = rootProject.file("CHANGELOG.md").readText()
-        type = releaseType
-        displayName = "Steam 'n' Rails ${"mod_version"()} $capitalizedName ${"minecraft_version"()} C${"create_display_version"()}"
-        if (isFabric) {
-            modLoaders.add("fabric")
-            modLoaders.add("quilt")
-        } else {
-            //modLoaders.add("forge")
-            modLoaders.add("neoforge")
-        }
-
-        val createVersionType = if (project.name == "fabric") "create-fabric" else "create"
-        curseforge {
-            projectId = "curseforge_id"()
-            accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-            minecraftVersions.add("minecraft_version"())
-            client.set(true)
-            server.set(true)
-
-            requires {
-                slug = createVersionType
-            }
-
-            if (isFabric) {
-                requires("fabric-api")
-            }
-        }
-
-        modrinth {
-            projectId = "modrinth_id"()
-            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-            minecraftVersions.add("minecraft_version"())
-            environment.set(CLIENT_AND_SERVER)
-
-            requires {
-                slug = createVersionType
-            }
-
-            if (isFabric) {
-                requires("fabric-api")
-            }
-        }
-    }
 }
 
 fun transformJar(jar: File) {
@@ -398,41 +295,11 @@ fun removeIfDevMixin(nodeName: String, visibleAnnotations: List<AnnotationNode>?
     return false
 }
 
-fun <T> getValueFromAnnotation(annotation: AnnotationNode?, key: String): T? {
-    var getNextValue = false
-
-    if (annotation?.values == null) {
-        return null
-    }
-
-    // Keys and value are stored in successive pairs, search for the key and if found return the following entry
-    for (value in annotation.values) {
-        if (getNextValue) {
-            @Suppress("UNCHECKED_CAST")
-            return value as T
-        }
-        if (value == key) {
-            getNextValue = true
-        }
-    }
-
-    return null
-}
-
-tasks.register("railwaysPublish") {
-    when (val platform = System.getenv("PLATFORM")) {
-        "fabric", "both" -> {
-            dependsOn(":fabric:build", ":fabric:publish", ":fabric:publishMods")
-        }
-    }
-}
-
 fun Project.setupRepositories() {
     repositories {
         mavenCentral()
         maven("https://maven.createmod.net") // Create, Ponder, Flywheel
         maven("https://maven.ithundxr.dev/snapshots") // Registrate
-        maven("https://maven.neoforged.net/releases") // NeoForge
         maven("https://modmaven.dev/") // flywheel fabric
         maven("https://maven.shedaniel.me/") // Cloth Config, REI
         maven("https://maven.blamejared.com/") // JEI, Hex Casting, (Veil and dependencies, for Sable)
@@ -452,6 +319,7 @@ fun Project.setupRepositories() {
         maven("https://maven.terraformersmc.com/releases/") // Mod Menu, EMI
         maven("https://mvn.devos.one/snapshots/") // Create Fabric, Porting Lib, Forge Tags, Milk Lib, Registrate Fabric
         maven("https://mvn.devos.one/releases/") // Porting Lib
+        maven("https://maven.fabricmc.net/") // Fabric API, Loader
         maven("https://maven.cafeteria.dev/releases") // Fake Player API
         maven("https://raw.githubusercontent.com/Fuzss/modresources/main/maven/") // forge config api port
         exclusiveMaven("https://maven.ladysnake.org/releases", "dev.onyxstudios.cardinal-components-api") // Cardinal Components (Hex Casting dependency)
@@ -461,11 +329,6 @@ fun Project.setupRepositories() {
             }
         }
         exclusiveMaven("https://maven.ryanhcode.dev/releases", "dev.ryanhcode.sable", "dev.ryanhcode.sable-companion") // Sable
-        /*exclusiveMaven("https://maven.blamejared.com",
-            "foundry.veil",
-            "gg.moonflower",
-            "io.github.ocelot"
-        ) // Veil and dependencies, for Sable - we depend on this more generally above*/
         mavenLocal()
         val githubToken = System.getenv("GITHUB_TOKEN")
         if (!githubToken.isNullOrBlank()) {
@@ -481,7 +344,6 @@ fun Project.setupRepositories() {
                 }
             }
         }
-        maven("$rootDir/local-maven")
     }
 }
 

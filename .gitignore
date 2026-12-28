@@ -39,7 +39,6 @@ jars/
 
 # Slimeist (techno-sam)
 /build_archive/
-/development_assets/venv/
 /common/src/main/resources/assets/minecraft/textures/block/
 /.architectury-transformer/
 # Generated datagen cache

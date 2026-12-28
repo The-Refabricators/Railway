@@ -1,41 +1,42 @@
-name: I found a bug!
-description: "Report some other kind of issue. You should ask in the Discord first to make sure it's actually a bug with Steam 'n' Rails."
-labels: [ "type: bug" ]
+name: Bug report
+description: Report a bug or unexpected behavior in Steam 'n' Rails Refabricated.
 body:
-  -   type: textarea
-      attributes:
-        label: Description
-        description: "
-            Please describe the issue with as much detail as possible.
-            Explain what happened, and what should have happened instead.
-            Add images, screenshots, or videos if they could be useful."
-      validations:
-        required: true
+  - type: textarea
+    attributes:
+      label: Description
+      description: >
+        Describe what happened and what you expected to happen instead. Add screenshots or videos if
+        they help.
+    validations:
+      required: true
 
-  -   type: input
-      attributes:
-        label: Game Log
-        description: "
-            We need the game log for additional information about the bug.
-            This file can be found in the \"logs\" folder of your Minecraft folder as \"latest.log\".
-            Please upload the file to https://mclo.gs/ and put the link here.
-            Do **not** paste the *contents* of the file here, because that will make this issue very hard to read.
-            "
-      validations:
-        required: true
+  - type: input
+    attributes:
+      label: Game log
+      description: >
+        Upload the latest log from the `logs` folder in your Minecraft directory to https://mclo.gs/
+        and paste the link here. Do not paste the full log contents.
+    validations:
+      required: true
 
-  -   type: textarea
-      attributes:
-        label: Debug Information
-        description: "
-            Please run the \"/create debuginfo\" command in-game.
-            This will copy useful information to your clipboard that will greatly help with debugging.
-            Please paste this information here.
-            If this command does not exist, you can skip this part.
-            "
-      validations:
-        required: false
+  - type: textarea
+    attributes:
+      label: Debug information
+      description: >
+        Run `/create debuginfo` in-game and paste the copied information here.
+    validations:
+      required: false
 
-  -   type: markdown
-      attributes:
-        value: "Thank you for taking the time to make a report and help improve Steam 'n' Rails!"
+  - type: input
+    attributes:
+      label: Create Refabricated version
+      description: For example `6.0.0.0+mc1.21.1`.
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: Steam 'n' Rails Refabricated version
+      description: For example `1.8.2+fabric-mc1.21.1`.
+    validations:
+      required: true
