@@ -93,9 +93,11 @@ also resolve it from `https://maven.pkg.github.com/The-Refabricators/Create`.
 ./gradlew :fabric:build
 ```
 
-The mod jar is written to `fabric/build/libs/Steam_Rails-1.8.2+fabric-mc1.21.1-*.jar`
-(`-local` for local builds, `-build.N` in CI). It contains the common and Fabric code, resources,
-access wideners, mixins and bundled MixinExtras/Fabric ASM.
+The local development jar is written to
+`fabric/build/libs/Steam_Rails-1.8.2+fabric-mc1.21.1-local.jar`; release builds (`RELEASE_BUILD=true`)
+produce `fabric/build/libs/Steam_Rails-1.8.2+fabric-mc1.21.1.jar`, which is attached to GitHub
+release `v1.21.1-1.8.2`. The jar contains the common and Fabric code, resources, access wideners,
+mixins and bundled MixinExtras/Fabric ASM.
 
 Other useful Gradle tasks:
 

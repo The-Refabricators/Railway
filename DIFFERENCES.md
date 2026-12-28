@@ -8,8 +8,8 @@ worlds and datapacks are the supported use case.
 
 - **Loader and API:** NeoForge is replaced by Fabric Loader 0.16.10+ and Fabric API 0.116.1+ on
   Minecraft 1.21.1 and Java 21. The shared Architectury `common` module and the `fabric` module are
-  built; the `neoforge` module remains in the repository as reference source but is excluded from
-  `settings.gradle.kts` and is not built.
+  built; the inactive upstream NeoForge module and its build configuration were removed from the
+  repository.
 - **Target dependency:** This port targets **Create Refabricated 6.0.0.0** (`com.simibubi.create`,
   mod id `create`, version `6.0.0.0+mc1.21.1`), not Create 6.0.10 for NeoForge. Upstream 1.8.2 was
   written against 6.0.10 APIs; the differences are adapted throughout `common` and `fabric` (see
@@ -27,11 +27,11 @@ worlds and datapacks are the supported use case.
 - **Mappings and build:** Official Mojang mappings with Parchment `2024.11.17`, Loom/Architectury
   injection and access-widener injection. The build output is written under `fabric/build/libs/`
   (for example `Steam_Rails-1.8.2+fabric-mc1.21.1-local.jar` locally).
-- **Publishing:** Upstream Maven, Modrinth and CurseForge publishing is not wired for the fork;
-  `.github/modrinth/fields.md` is the fork's Modrinth template. The Gradle `publishMods` metadata in
-  `build.gradle.kts` still contains upstream project ids and must be changed to fork-specific ids
-  before running `railwaysPublish` against a real marketplace project. GitHub release publishing in
-  `.github/workflows/release.yml` builds and attaches the Fabric jar only.
+- **Publishing:** Upstream Maven, Modrinth and CurseForge publishing configuration was removed for
+  the fork. GitHub releases are published from `.github/workflows/release.yml` using the tag
+  convention `v1.21.1-<mod version>` (for example `v1.21.1-1.8.2`) and attach the Fabric jar built
+  with `RELEASE_BUILD=true`; `.github/modrinth/fields.md` remains the template for a future Modrinth
+  page.
 
 ## Create Refabricated 6.0.0.0 API adaptations
 
@@ -133,6 +133,11 @@ worlds and datapacks are the supported use case.
   switches from upstream's Fabric build file (BYG, Hex Casting, Sodium, Tweakeroo, etc.) were not
   carried over because those artifacts target older Minecraft/mod versions; add them manually if
   testing optional compatibility.
+- **Repository cleanup:** The inactive `neoforge/` module, IDE metadata (`.idea/`), upstream design
+  scratch assets (`development_assets/`), Crowdin configuration/localization workflow and dead
+  NeoForge/publishing Gradle configuration were removed. The repository is Fabric-only and mirrors
+  the Refabricated port branch/release conventions (`port/fabric/1.21.1` default branch, GitHub
+  release workflow and release body).
 - **Production remapping:** Mixins on Create classes keep `remap = false` for mod method names and
   mark vanilla-targeting injections with `remap = true` so Loom generates the required production
   refmap entries. This was verified by booting the remapped production jar with Create Refabricated

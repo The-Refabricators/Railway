@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.21.1-1.8.2 Fabric port
+## 1.21.1-1.8.2
 
 - Ported Create: Steam 'n' Rails 1.8.2 from NeoForge/Create 6.0.10 to Fabric 1.21.1 against Create Refabricated 6.0.0.0
 - Replaced the NeoForge module with the Fabric module and kept the shared Architectury `common` sources
@@ -12,6 +12,8 @@
 - Registered the custom Railway advancement triggers on Fabric so generated advancements load cleanly
 - Updated project metadata, README, differences documentation, Modrinth fields template, workflows and repository links for `The-Refabricators/Railway`
 - Verified compilation, data generation, dev server startup, client startup/resource reload, production jar packaging and a clean production-jar dedicated server boot alongside Create Refabricated 6.0.0.0 during the port
+- Removed the inactive NeoForge module, upstream design scratch assets, Crowdin/localization workflow and dead upstream publishing configuration; aligned the repository branch and GitHub release conventions with the other Refabricated ports
+- Updated README, differences documentation, issue templates, Gradle wrapper validation workflow and GitHub release metadata for the Fabric 1.21.1 port
 
 ## Upstream history
 
