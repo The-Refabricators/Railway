@@ -1,44 +1,73 @@
-name: Publish Release
+name: Release
 
 on:
   workflow_dispatch:
     inputs:
-      platform:
-        type: choice
-        description: Platform
-        options:
-          #- both
-          #- fabric
-          - neoforge
+      tag:
+        description: Release tag, for example v1.21.1-1.8.2
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: read
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Java
-        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-
-      - name: Loom Cache
-        uses: actions/cache@v4
+        uses: actions/setup-java@v4
         with:
-          path: "**/.gradle/loom-cache"
-          key: "${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}"
-          restore-keys: "${{ runner.os }}-gradle-"
+          distribution: temurin
+          java-version: 21
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-home-cache-cleanup: true
-          cache-read-only: true
 
-      - name: Build & Publish
+      - name: Build
         env:
-          RELEASE_BUILD: true
-          PLATFORM: ${{ inputs.platform }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          MAVEN_TOKEN: ${{ secrets.MAVEN_TOKEN }}
-        run: ./gradlew railwaysPublish
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: ./gradlew :fabric:build --console=plain
+
+      - name: Verify built mod jar
+        run: |
+          set -euo pipefail
+          jar=$(find fabric/build/libs -maxdepth 1 -name 'Steam_Rails-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)
+          if [ -z "$jar" ]; then
+            echo "No built mod jar found"
+            exit 1
+          fi
+          echo "$jar"
+          unzip -l "$jar" | grep -q 'fabric.mod.json'
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="$TAG"
+          jar=$(find fabric/build/libs -maxdepth 1 -name 'Steam_Rails-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)
+          if [ -z "$jar" ]; then
+            echo "No built mod jar found"
+            exit 1
+          fi
+          name="Create: Steam 'n' Rails Refabricated ${tag#v}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$jar" --clobber
+            gh release edit "$tag" \
+              --title "$name" \
+              --notes-file CHANGELOG.md
+          else
+            gh release create "$tag" "$jar" \
+              --title "$name" \
+              --target "${GITHUB_REF_NAME}" \
+              --notes-file CHANGELOG.md
+          fi
