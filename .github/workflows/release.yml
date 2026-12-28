@@ -32,6 +32,7 @@ jobs:
 
       - name: Build
         env:
+          RELEASE_BUILD: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
         run: ./gradlew :fabric:build --console=plain
@@ -59,15 +60,15 @@ jobs:
             echo "No built mod jar found"
             exit 1
           fi
-          name="Create: Steam 'n' Rails Refabricated ${tag#v}"
+          name="Steam 'n' Rails Refabricated ${tag#v}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$jar" --clobber
             gh release edit "$tag" \
               --title "$name" \
-              --notes-file CHANGELOG.md
+              --notes-file .github/release-body.md
           else
             gh release create "$tag" "$jar" \
               --title "$name" \
               --target "${GITHUB_REF_NAME}" \
-              --notes-file CHANGELOG.md
+              --notes-file .github/release-body.md
           fi
