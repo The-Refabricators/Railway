@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:white_wool"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:white_conductor_cap"
+      "item": {
+        "id": "railways:white_conductor_cap"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:white_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:white_incomplete_conductor_cap"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:white_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:white_incomplete_conductor_cap"
+          }
         }
       ]
     },
@@ -50,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:white_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:white_incomplete_conductor_cap"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:white_incomplete_conductor_cap"
+    "item": {
+      "id": "railways:white_incomplete_conductor_cap"
+    }
   }
 }

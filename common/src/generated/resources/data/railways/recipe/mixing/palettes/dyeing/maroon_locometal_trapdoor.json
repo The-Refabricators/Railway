@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/trapdoor"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "maroon"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:maroon_locometal_trapdoor"
+      "item": {
+        "id": "railways:maroon_locometal_trapdoor"
+      }
     }
   ]
 }

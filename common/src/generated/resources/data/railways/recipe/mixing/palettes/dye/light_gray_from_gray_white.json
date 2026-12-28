@@ -2,29 +2,29 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "gray"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "white"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "amount": 250,
+      "amount": 20250,
       "components": {
         "railways:paint_color": "light_gray"
       },
-      "id": "railways:paint"
+      "fluid": "railways:paint"
     }
   ]
 }

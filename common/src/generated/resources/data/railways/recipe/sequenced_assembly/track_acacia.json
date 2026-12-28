@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:acacia_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_acacia"
+      "item": {
+        "id": "railways:track_acacia"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_acacia"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia"
+          "item": {
+            "id": "railways:track_incomplete_acacia"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_acacia"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia"
+          "item": {
+            "id": "railways:track_incomplete_acacia"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia"
+          "item": {
+            "id": "railways:track_incomplete_acacia"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_acacia"
+    "item": {
+      "id": "railways:track_incomplete_acacia"
+    }
   }
 }

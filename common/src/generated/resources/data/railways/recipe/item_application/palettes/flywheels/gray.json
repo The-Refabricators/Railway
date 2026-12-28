@@ -10,7 +10,9 @@
   ],
   "results": [
     {
-      "id": "railways:gray_locometal_flywheel"
+      "item": {
+        "id": "railways:gray_locometal_flywheel"
+      }
     }
   ]
 }

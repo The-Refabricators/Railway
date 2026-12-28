@@ -8,18 +8,18 @@
       "tag": "railways:binding_agents"
     },
     {
-      "type": "neoforge:tag",
-      "amount": 1000,
-      "tag": "minecraft:water"
+      "type": "fluid_tag",
+      "amount": 81000,
+      "fluid_tag": "minecraft:water"
     }
   ],
   "results": [
     {
-      "amount": 1000,
+      "amount": 81000,
       "components": {
         "railways:paint_color": "pink"
       },
-      "id": "railways:paint"
+      "fluid": "railways:paint"
     }
   ]
 }

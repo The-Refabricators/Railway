@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "railways:track_mangrove"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_mangrove_wide"
+      "item": {
+        "id": "railways:track_mangrove_wide"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_mangrove_wide"
+          "item": {
+            "id": "railways:track_incomplete_mangrove_wide"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_mangrove_wide"
+          "item": {
+            "id": "railways:track_incomplete_mangrove_wide"
+          }
         }
       ]
     },
@@ -47,12 +54,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_mangrove_wide"
+          "item": {
+            "id": "railways:track_incomplete_mangrove_wide"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_mangrove_wide"
+    "item": {
+      "id": "railways:track_incomplete_mangrove_wide"
+    }
   }
 }

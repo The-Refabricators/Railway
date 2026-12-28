@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "railways:track_bamboo"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_bamboo_wide"
+      "item": {
+        "id": "railways:track_bamboo_wide"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_bamboo_wide"
+          "item": {
+            "id": "railways:track_incomplete_bamboo_wide"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_bamboo_wide"
+          "item": {
+            "id": "railways:track_incomplete_bamboo_wide"
+          }
         }
       ]
     },
@@ -47,12 +54,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_bamboo_wide"
+          "item": {
+            "id": "railways:track_incomplete_bamboo_wide"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_bamboo_wide"
+    "item": {
+      "id": "railways:track_incomplete_bamboo_wide"
+    }
   }
 }

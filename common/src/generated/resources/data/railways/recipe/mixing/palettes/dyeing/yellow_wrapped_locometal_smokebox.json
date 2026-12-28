@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/brass_wrapped_smokebox"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "yellow"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:yellow_wrapped_locometal_smokebox"
+      "item": {
+        "id": "railways:yellow_wrapped_locometal_smokebox"
+      }
     }
   ]
 }

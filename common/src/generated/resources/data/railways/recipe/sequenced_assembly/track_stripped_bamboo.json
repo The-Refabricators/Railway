@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:bamboo_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_stripped_bamboo"
+      "item": {
+        "id": "railways:track_stripped_bamboo"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_stripped_bamboo"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_stripped_bamboo"
+          "item": {
+            "id": "railways:track_incomplete_stripped_bamboo"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_stripped_bamboo"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_stripped_bamboo"
+          "item": {
+            "id": "railways:track_incomplete_stripped_bamboo"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_stripped_bamboo"
+          "item": {
+            "id": "railways:track_incomplete_stripped_bamboo"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_stripped_bamboo"
+    "item": {
+      "id": "railways:track_incomplete_stripped_bamboo"
+    }
   }
 }

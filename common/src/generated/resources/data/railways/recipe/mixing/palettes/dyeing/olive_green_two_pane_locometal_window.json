@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/two_pane_window"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "olive_green"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:olive_green_two_pane_locometal_window"
+      "item": {
+        "id": "railways:olive_green_two_pane_locometal_window"
+      }
     }
   ]
 }

@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/single_pane_window"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "pine_green"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:pine_green_single_pane_locometal_window"
+      "item": {
+        "id": "railways:pine_green_single_pane_locometal_window"
+      }
     }
   ]
 }

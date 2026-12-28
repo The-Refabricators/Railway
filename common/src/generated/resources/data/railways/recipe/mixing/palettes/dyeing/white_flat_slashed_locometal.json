@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/flat_slashed"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "white"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:white_flat_slashed_locometal"
+      "item": {
+        "id": "railways:white_flat_slashed_locometal"
+      }
     }
   ]
 }

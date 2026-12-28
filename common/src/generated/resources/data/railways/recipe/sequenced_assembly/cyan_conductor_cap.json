@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:cyan_wool"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:cyan_conductor_cap"
+      "item": {
+        "id": "railways:cyan_conductor_cap"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:cyan_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:cyan_incomplete_conductor_cap"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:cyan_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:cyan_incomplete_conductor_cap"
+          }
         }
       ]
     },
@@ -50,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:cyan_incomplete_conductor_cap"
+          "item": {
+            "id": "railways:cyan_incomplete_conductor_cap"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:cyan_incomplete_conductor_cap"
+    "item": {
+      "id": "railways:cyan_incomplete_conductor_cap"
+    }
   }
 }

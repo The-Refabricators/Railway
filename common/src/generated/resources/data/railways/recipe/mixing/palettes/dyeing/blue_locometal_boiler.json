@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/boiler"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "blue"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:blue_locometal_boiler"
+      "item": {
+        "id": "railways:blue_locometal_boiler"
+      }
     }
   ]
 }

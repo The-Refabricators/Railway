@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/end_ladder"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "yellow"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:yellow_locometal_end_ladder"
+      "item": {
+        "id": "railways:yellow_locometal_end_ladder"
+      }
     }
   ]
 }

@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "create_dd"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create_dd"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "railways:track_create_dd_rubber"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_create_dd_rubber_wide"
+      "item": {
+        "id": "railways:track_create_dd_rubber_wide"
+      }
     }
   ],
   "sequence": [
@@ -24,7 +29,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_create_dd_rubber_wide"
+          "item": {
+            "id": "railways:track_incomplete_create_dd_rubber_wide"
+          }
         }
       ]
     },
@@ -40,7 +47,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_create_dd_rubber_wide"
+          "item": {
+            "id": "railways:track_incomplete_create_dd_rubber_wide"
+          }
         }
       ]
     },
@@ -53,12 +62,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_create_dd_rubber_wide"
+          "item": {
+            "id": "railways:track_incomplete_create_dd_rubber_wide"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_create_dd_rubber_wide"
+    "item": {
+      "id": "railways:track_incomplete_create_dd_rubber_wide"
+    }
   }
 }

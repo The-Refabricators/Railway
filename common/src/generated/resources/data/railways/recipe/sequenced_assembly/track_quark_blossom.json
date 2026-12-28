@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "quark"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "quark"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "quark:blossom_planks_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_quark_blossom"
+      "item": {
+        "id": "railways:track_quark_blossom"
+      }
     }
   ],
   "sequence": [
@@ -26,13 +31,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_quark_blossom"
+          "item": {
+            "id": "railways:track_incomplete_quark_blossom"
+          }
         }
       ]
     },
@@ -47,13 +54,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_quark_blossom"
+          "item": {
+            "id": "railways:track_incomplete_quark_blossom"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_quark_blossom"
+          "item": {
+            "id": "railways:track_incomplete_quark_blossom"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_quark_blossom"
+    "item": {
+      "id": "railways:track_incomplete_quark_blossom"
+    }
   }
 }

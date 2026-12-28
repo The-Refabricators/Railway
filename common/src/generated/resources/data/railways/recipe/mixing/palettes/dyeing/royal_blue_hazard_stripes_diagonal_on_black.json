@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/hazard_stripes_diagonal_black"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "royal_blue"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:royal_blue_hazard_stripes_diagonal_on_black"
+      "item": {
+        "id": "railways:royal_blue_hazard_stripes_diagonal_on_black"
+      }
     }
   ]
 }

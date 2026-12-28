@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/copper_wrapped_boiler"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "orange"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:orange_copper_wrapped_locometal_boiler"
+      "item": {
+        "id": "railways:orange_copper_wrapped_locometal_boiler"
+      }
     }
   ]
 }

@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "tfc"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tfc"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "tfc:wood/planks/mangrove_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_tfc_mangrove_narrow"
+      "item": {
+        "id": "railways:track_tfc_mangrove_narrow"
+      }
     }
   ],
   "sequence": [
@@ -24,7 +29,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          "item": {
+            "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          }
         }
       ]
     },
@@ -45,7 +52,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          "item": {
+            "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          }
         }
       ]
     },
@@ -58,12 +67,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          "item": {
+            "id": "railways:track_incomplete_tfc_mangrove_narrow"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_tfc_mangrove_narrow"
+    "item": {
+      "id": "railways:track_incomplete_tfc_mangrove_narrow"
+    }
   }
 }

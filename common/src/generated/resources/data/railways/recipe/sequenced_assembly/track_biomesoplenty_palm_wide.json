@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "biomesoplenty"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "biomesoplenty"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "railways:track_biomesoplenty_palm"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_biomesoplenty_palm_wide"
+      "item": {
+        "id": "railways:track_biomesoplenty_palm_wide"
+      }
     }
   ],
   "sequence": [
@@ -24,7 +29,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          "item": {
+            "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          }
         }
       ]
     },
@@ -40,7 +47,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          "item": {
+            "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          }
         }
       ]
     },
@@ -53,12 +62,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          "item": {
+            "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+    "item": {
+      "id": "railways:track_incomplete_biomesoplenty_palm_wide"
+    }
   }
 }

@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/copper_wrapped_smokebox"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "limestone"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:limestone_copper_wrapped_locometal_smokebox"
+      "item": {
+        "id": "railways:limestone_copper_wrapped_locometal_smokebox"
+      }
     }
   ]
 }

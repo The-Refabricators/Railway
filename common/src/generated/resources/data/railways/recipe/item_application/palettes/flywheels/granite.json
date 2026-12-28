@@ -10,7 +10,9 @@
   ],
   "results": [
     {
-      "id": "railways:granite_locometal_flywheel"
+      "item": {
+        "id": "railways:granite_locometal_flywheel"
+      }
     }
   ]
 }

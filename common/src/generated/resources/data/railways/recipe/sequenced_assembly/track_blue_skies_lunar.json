@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "blue_skies"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "blue_skies"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "blue_skies:lunar_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_blue_skies_lunar"
+      "item": {
+        "id": "railways:track_blue_skies_lunar"
+      }
     }
   ],
   "sequence": [
@@ -26,13 +31,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_lunar"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_lunar"
+          }
         }
       ]
     },
@@ -47,13 +54,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_lunar"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_lunar"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_lunar"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_lunar"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_blue_skies_lunar"
+    "item": {
+      "id": "railways:track_incomplete_blue_skies_lunar"
+    }
   }
 }

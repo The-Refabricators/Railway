@@ -10,7 +10,9 @@
   ],
   "results": [
     {
-      "id": "railways:vermilion_locometal_flywheel"
+      "item": {
+        "id": "railways:vermilion_locometal_flywheel"
+      }
     }
   ]
 }

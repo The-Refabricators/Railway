@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "hexcasting"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "hexcasting"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "hexcasting:edified_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_hexcasting_edified"
+      "item": {
+        "id": "railways:track_hexcasting_edified"
+      }
     }
   ],
   "sequence": [
@@ -26,13 +31,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_hexcasting_edified"
+          "item": {
+            "id": "railways:track_incomplete_hexcasting_edified"
+          }
         }
       ]
     },
@@ -47,13 +54,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_hexcasting_edified"
+          "item": {
+            "id": "railways:track_incomplete_hexcasting_edified"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_hexcasting_edified"
+          "item": {
+            "id": "railways:track_incomplete_hexcasting_edified"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_hexcasting_edified"
+    "item": {
+      "id": "railways:track_incomplete_hexcasting_edified"
+    }
   }
 }

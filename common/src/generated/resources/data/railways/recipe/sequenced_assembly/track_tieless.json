@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:glass_pane"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_tieless"
+      "item": {
+        "id": "railways:track_tieless"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_tieless"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tieless"
+          "item": {
+            "id": "railways:track_incomplete_tieless"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_tieless"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tieless"
+          "item": {
+            "id": "railways:track_incomplete_tieless"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tieless"
+          "item": {
+            "id": "railways:track_incomplete_tieless"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_tieless"
+    "item": {
+      "id": "railways:track_incomplete_tieless"
+    }
   }
 }

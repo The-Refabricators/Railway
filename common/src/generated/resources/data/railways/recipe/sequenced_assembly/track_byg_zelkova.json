@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "byg"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "byg"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "byg:zelkova_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_byg_zelkova"
+      "item": {
+        "id": "railways:track_byg_zelkova"
+      }
     }
   ],
   "sequence": [
@@ -26,13 +31,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_byg_zelkova"
+          "item": {
+            "id": "railways:track_incomplete_byg_zelkova"
+          }
         }
       ]
     },
@@ -47,13 +54,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_byg_zelkova"
+          "item": {
+            "id": "railways:track_incomplete_byg_zelkova"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_byg_zelkova"
+          "item": {
+            "id": "railways:track_incomplete_byg_zelkova"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_byg_zelkova"
+    "item": {
+      "id": "railways:track_incomplete_byg_zelkova"
+    }
   }
 }

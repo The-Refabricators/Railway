@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "blue_skies"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "blue_skies"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "blue_skies:maple_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_blue_skies_maple_narrow"
+      "item": {
+        "id": "railways:track_blue_skies_maple_narrow"
+      }
     }
   ],
   "sequence": [
@@ -24,7 +29,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          }
         }
       ]
     },
@@ -39,13 +46,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          }
         }
       ]
     },
@@ -58,12 +67,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          "item": {
+            "id": "railways:track_incomplete_blue_skies_maple_narrow"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_blue_skies_maple_narrow"
+    "item": {
+      "id": "railways:track_incomplete_blue_skies_maple_narrow"
+    }
   }
 }

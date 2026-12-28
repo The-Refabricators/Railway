@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "tfc"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tfc"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "tfc:wood/planks/acacia_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_tfc_acacia"
+      "item": {
+        "id": "railways:track_tfc_acacia"
+      }
     }
   ],
   "sequence": [
@@ -32,7 +37,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_acacia"
+          "item": {
+            "id": "railways:track_incomplete_tfc_acacia"
+          }
         }
       ]
     },
@@ -53,7 +60,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_acacia"
+          "item": {
+            "id": "railways:track_incomplete_tfc_acacia"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_tfc_acacia"
+          "item": {
+            "id": "railways:track_incomplete_tfc_acacia"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_tfc_acacia"
+    "item": {
+      "id": "railways:track_incomplete_tfc_acacia"
+    }
   }
 }

@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:birch_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_birch"
+      "item": {
+        "id": "railways:track_birch"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_birch"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_birch"
+          "item": {
+            "id": "railways:track_incomplete_birch"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_birch"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_birch"
+          "item": {
+            "id": "railways:track_incomplete_birch"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_birch"
+          "item": {
+            "id": "railways:track_incomplete_birch"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_birch"
+    "item": {
+      "id": "railways:track_incomplete_birch"
+    }
   }
 }

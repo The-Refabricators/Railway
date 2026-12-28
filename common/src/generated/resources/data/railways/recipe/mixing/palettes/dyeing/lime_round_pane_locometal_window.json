@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/round_pane_window"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "lime"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:lime_round_pane_locometal_window"
+      "item": {
+        "id": "railways:lime_round_pane_locometal_window"
+      }
     }
   ]
 }

@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:blackstone_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_blackstone"
+      "item": {
+        "id": "railways:track_blackstone"
+      }
     }
   ],
   "sequence": [
@@ -21,7 +24,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blackstone"
+          "item": {
+            "id": "railways:track_incomplete_blackstone"
+          }
         }
       ]
     },
@@ -37,7 +42,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blackstone"
+          "item": {
+            "id": "railways:track_incomplete_blackstone"
+          }
         }
       ]
     },
@@ -50,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_blackstone"
+          "item": {
+            "id": "railways:track_incomplete_blackstone"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_blackstone"
+    "item": {
+      "id": "railways:track_incomplete_blackstone"
+    }
   }
 }

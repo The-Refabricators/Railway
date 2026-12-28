@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/iron_wrapped_slashed"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "light_blue"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:light_blue_iron_wrapped_locometal"
+      "item": {
+        "id": "railways:light_blue_iron_wrapped_locometal"
+      }
     }
   ]
 }

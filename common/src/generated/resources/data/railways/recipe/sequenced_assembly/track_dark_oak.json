@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:dark_oak_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_dark_oak"
+      "item": {
+        "id": "railways:track_dark_oak"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_dark_oak"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_dark_oak"
+          "item": {
+            "id": "railways:track_incomplete_dark_oak"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_dark_oak"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_dark_oak"
+          "item": {
+            "id": "railways:track_incomplete_dark_oak"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_dark_oak"
+          "item": {
+            "id": "railways:track_incomplete_dark_oak"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_dark_oak"
+    "item": {
+      "id": "railways:track_incomplete_dark_oak"
+    }
   }
 }

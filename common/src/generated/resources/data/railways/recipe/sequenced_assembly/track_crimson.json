@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:crimson_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_crimson"
+      "item": {
+        "id": "railways:track_crimson"
+      }
     }
   ],
   "sequence": [
@@ -21,7 +24,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_crimson"
+          "item": {
+            "id": "railways:track_incomplete_crimson"
+          }
         }
       ]
     },
@@ -37,7 +42,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_crimson"
+          "item": {
+            "id": "railways:track_incomplete_crimson"
+          }
         }
       ]
     },
@@ -50,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_crimson"
+          "item": {
+            "id": "railways:track_incomplete_crimson"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_crimson"
+    "item": {
+      "id": "railways:track_incomplete_crimson"
+    }
   }
 }

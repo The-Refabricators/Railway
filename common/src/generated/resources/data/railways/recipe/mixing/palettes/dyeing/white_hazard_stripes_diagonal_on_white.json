@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/hazard_stripes_diagonal_white"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "white"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:white_hazard_stripes_diagonal_on_white"
+      "item": {
+        "id": "railways:white_hazard_stripes_diagonal_on_white"
+      }
     }
   ]
 }

@@ -3,10 +3,13 @@
   "ingredient": {
     "item": "create:metal_girder"
   },
+  "loops": 1,
   "results": [
     {
       "count": 6,
-      "id": "railways:track_monorail"
+      "item": {
+        "id": "railways:track_monorail"
+      }
     }
   ],
   "sequence": [
@@ -22,7 +25,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_monorail"
+          "item": {
+            "id": "railways:track_incomplete_monorail"
+          }
         }
       ]
     },
@@ -33,12 +38,14 @@
           "item": "railways:track_incomplete_monorail"
         },
         {
-          "tag": "c:plates/iron"
+          "tag": "c:iron_plates"
         }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_monorail"
+          "item": {
+            "id": "railways:track_incomplete_monorail"
+          }
         }
       ]
     },
@@ -51,12 +58,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_monorail"
+          "item": {
+            "id": "railways:track_incomplete_monorail"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_monorail"
+    "item": {
+      "id": "railways:track_incomplete_monorail"
+    }
   }
 }

@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/sliding_door"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "light_gray"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:light_gray_sliding_locometal_door"
+      "item": {
+        "id": "railways:light_gray_sliding_locometal_door"
+      }
     }
   ]
 }

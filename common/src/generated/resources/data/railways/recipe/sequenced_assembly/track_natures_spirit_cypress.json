@@ -1,17 +1,22 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "natures_spirit"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "natures_spirit"
+      ]
     }
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
     "item": "natures_spirit:cypress_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_natures_spirit_cypress"
+      "item": {
+        "id": "railways:track_natures_spirit_cypress"
+      }
     }
   ],
   "sequence": [
@@ -26,13 +31,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_natures_spirit_cypress"
+          "item": {
+            "id": "railways:track_incomplete_natures_spirit_cypress"
+          }
         }
       ]
     },
@@ -47,13 +54,15 @@
             "tag": "c:nuggets/iron"
           },
           {
-            "tag": "c:nuggets/zinc"
+            "tag": "c:zinc_nuggets"
           }
         ]
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_natures_spirit_cypress"
+          "item": {
+            "id": "railways:track_incomplete_natures_spirit_cypress"
+          }
         }
       ]
     },
@@ -66,12 +75,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_natures_spirit_cypress"
+          "item": {
+            "id": "railways:track_incomplete_natures_spirit_cypress"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_natures_spirit_cypress"
+    "item": {
+      "id": "railways:track_incomplete_natures_spirit_cypress"
+    }
   }
 }

@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "railways:track_acacia"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_acacia_wide"
+      "item": {
+        "id": "railways:track_acacia_wide"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia_wide"
+          "item": {
+            "id": "railways:track_incomplete_acacia_wide"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia_wide"
+          "item": {
+            "id": "railways:track_incomplete_acacia_wide"
+          }
         }
       ]
     },
@@ -47,12 +54,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_acacia_wide"
+          "item": {
+            "id": "railways:track_incomplete_acacia_wide"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_acacia_wide"
+    "item": {
+      "id": "railways:track_incomplete_acacia_wide"
+    }
   }
 }

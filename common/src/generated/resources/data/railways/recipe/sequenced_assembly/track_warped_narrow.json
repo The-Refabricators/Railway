@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:warped_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_warped_narrow"
+      "item": {
+        "id": "railways:track_warped_narrow"
+      }
     }
   ],
   "sequence": [
@@ -18,7 +21,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_warped_narrow"
+          "item": {
+            "id": "railways:track_incomplete_warped_narrow"
+          }
         }
       ]
     },
@@ -34,7 +39,9 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_warped_narrow"
+          "item": {
+            "id": "railways:track_incomplete_warped_narrow"
+          }
         }
       ]
     },
@@ -47,12 +54,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_warped_narrow"
+          "item": {
+            "id": "railways:track_incomplete_warped_narrow"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_warped_narrow"
+    "item": {
+      "id": "railways:track_incomplete_warped_narrow"
+    }
   }
 }

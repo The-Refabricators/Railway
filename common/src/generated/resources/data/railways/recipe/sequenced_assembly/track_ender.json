@@ -3,9 +3,12 @@
   "ingredient": {
     "item": "minecraft:end_stone_brick_slab"
   },
+  "loops": 1,
   "results": [
     {
-      "id": "railways:track_ender"
+      "item": {
+        "id": "railways:track_ender"
+      }
     }
   ],
   "sequence": [
@@ -15,18 +18,15 @@
         {
           "item": "railways:track_incomplete_ender"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_ender"
+          "item": {
+            "id": "railways:track_incomplete_ender"
+          }
         }
       ]
     },
@@ -36,18 +36,15 @@
         {
           "item": "railways:track_incomplete_ender"
         },
-        [
-          {
-            "tag": "c:nuggets/iron"
-          },
-          {
-            "tag": "c:nuggets/zinc"
-          }
-        ]
+        {
+          "tag": "c:nuggets/iron"
+        }
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_ender"
+          "item": {
+            "id": "railways:track_incomplete_ender"
+          }
         }
       ]
     },
@@ -60,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "railways:track_incomplete_ender"
+          "item": {
+            "id": "railways:track_incomplete_ender"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "railways:track_incomplete_ender"
+    "item": {
+      "id": "railways:track_incomplete_ender"
+    }
   }
 }

@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/hinged_door"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "limestone"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:limestone_hinged_locometal_door"
+      "item": {
+        "id": "railways:limestone_hinged_locometal_door"
+      }
     }
   ]
 }

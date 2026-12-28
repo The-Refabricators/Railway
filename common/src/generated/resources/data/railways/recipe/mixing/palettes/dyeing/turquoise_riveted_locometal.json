@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/riveted"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "turquoise"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:turquoise_riveted_locometal"
+      "item": {
+        "id": "railways:turquoise_riveted_locometal"
+      }
     }
   ]
 }

@@ -5,17 +5,19 @@
       "tag": "railways:palettes/dye_groups/plated"
     },
     {
-      "type": "neoforge:components",
-      "amount": 125,
+      "type": "fluid_stack",
+      "amount": 10125,
       "components": {
         "railways:paint_color": "granite"
       },
-      "fluids": "railways:paint"
+      "fluid": "railways:paint"
     }
   ],
   "results": [
     {
-      "id": "railways:granite_plated_locometal"
+      "item": {
+        "id": "railways:granite_plated_locometal"
+      }
     }
   ]
 }

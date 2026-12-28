@@ -12,7 +12,7 @@
       "item": "create:shaft"
     },
     "_": {
-      "tag": "c:plates/iron"
+      "tag": "c:iron_plates"
     }
   },
   "pattern": [
