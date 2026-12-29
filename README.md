@@ -4,12 +4,7 @@
 
 <div align="center">
 
-[![github](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg)](https://github.com/The-Refabricators/Railway)
-
-![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)
-
-![minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)
-![java](https://img.shields.io/badge/Java-21-orange?style=flat-square)
+[![github](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg)](https://github.com/The-Refabricators/Railway) ![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)
 
 </div>
 
