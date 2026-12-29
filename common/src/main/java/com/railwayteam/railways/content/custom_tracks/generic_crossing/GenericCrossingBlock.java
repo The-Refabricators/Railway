@@ -56,6 +56,7 @@ import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import dev.engine_room.flywheel.lib.transform.Affine;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
@@ -153,8 +154,8 @@ public class GenericCrossingBlock extends Block implements IBE<GenericCrossingBl
 
     @Override
     @Environment(EnvType.CLIENT)
-    public PartialModel prepareTrackOverlay(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, BezierTrackPointLocation bezierTrackPointLocation, AxisDirection axisDirection, PoseStack ms, RenderedTrackOverlayType renderedTrackOverlayType) {
-        return AllBlocks.TRACK.get().prepareTrackOverlay(blockGetter, blockPos, blockState, bezierTrackPointLocation, axisDirection, ms, renderedTrackOverlayType);
+    public <Self extends Affine<Self>> PartialModel prepareTrackOverlay(Affine<Self> affine, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, BezierTrackPointLocation bezierTrackPointLocation, AxisDirection axisDirection, RenderedTrackOverlayType renderedTrackOverlayType) {
+        return AllBlocks.TRACK.get().prepareTrackOverlay(affine, blockGetter, blockPos, blockState, bezierTrackPointLocation, axisDirection, renderedTrackOverlayType);
     }
 
     @Override

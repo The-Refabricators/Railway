@@ -87,7 +87,7 @@ public class FuelTankMountedStorage extends WrapperMountedFluidStorage<FuelTankM
 
     @Override
     public void afterSync(Contraption contraption, BlockPos localPos) {
-        BlockEntity be = contraption.presentBlockEntities.get(localPos);
+        BlockEntity be = contraption.getBlockEntityClientSide(localPos);
         if (!(be instanceof FuelTankBlockEntity tank))
             return;
 

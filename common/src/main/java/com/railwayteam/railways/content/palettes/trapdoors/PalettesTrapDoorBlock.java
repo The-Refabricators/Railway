@@ -69,7 +69,7 @@ public class PalettesTrapDoorBlock extends TrapDoorBlock implements IWrenchable 
                                                        @NotNull Level level, @NotNull BlockPos pos,
                                                        @NotNull Player player, @NotNull InteractionHand hand,
                                                        @NotNull BlockHitResult hitResult) {
-        if (stack.is(AllTags.AllItemTags.WRENCH.tag)) {
+        if (stack.is(AllTags.AllItemTags.TOOLS_WRENCH.tag)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

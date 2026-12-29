@@ -113,7 +113,7 @@ public abstract class AbstractSmokeStackBlock<T extends SmartBlockEntity> extend
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.is(AllTags.AllItemTags.WRENCH.tag)) {
+        if (stack.is(AllTags.AllItemTags.TOOLS_WRENCH.tag)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

@@ -35,6 +35,7 @@ import com.railwayteam.railways.base.data.recipe.RailwaysRecipeProvider.Ingredie
 import com.railwayteam.railways.registry.CRItems;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.simibubi.create.AllTags;
+import com.simibubi.create.api.data.recipe.SequencedAssemblyRecipeGen;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
@@ -42,33 +43,19 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeB
 import com.simibubi.create.content.trains.track.TrackMaterial;
 
 import net.minecraft.core.HolderLookup.Provider;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-public class RailwaysSequencedAssemblyRecipeGen extends RailwaysBaseRecipeProvider {
+public class RailwaysSequencedAssemblyRecipeGen extends SequencedAssemblyRecipeGen {
     public RailwaysSequencedAssemblyRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
         super(output, registries, Railways.MOD_ID);
     }
 
-    @Override
-    public String getName() {
-        return "Steam 'n' Rails Sequenced Assembly Recipes";
-    }
-
     protected GeneratedRecipe create$(String name, Function<RailwaysSequencedAssemblyRecipeBuilder, SequencedAssemblyRecipeBuilder> transform) {
         GeneratedRecipe generatedRecipe =
-            c -> transform.apply(new RailwaysSequencedAssemblyRecipeBuilder(Railways.asResource(name)))
-                .build(c);
-        all.add(generatedRecipe);
-        return generatedRecipe;
-    }
-
-    protected GeneratedRecipe create(String name, UnaryOperator<SequencedAssemblyRecipeBuilder> transform) {
-        GeneratedRecipe generatedRecipe =
-            c -> transform.apply(new RailwaysSequencedAssemblyRecipeBuilder(Railways.asResource(name)))
+            c -> transform.apply(new RailwaysSequencedAssemblyRecipeBuilder(asResource(name)))
                 .build(c);
         all.add(generatedRecipe);
         return generatedRecipe;

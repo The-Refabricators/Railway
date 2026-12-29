@@ -34,14 +34,12 @@ import com.railwayteam.railways.registry.CRFluids;
 import com.railwayteam.railways.registry.CRPalettes;
 import com.railwayteam.railways.registry.CRPalettes.StyledList;
 import com.railwayteam.railways.util.FluidUtils;
-import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.foundation.data.recipe.ProcessingRecipeGen;
+import com.simibubi.create.api.data.recipe.MixingRecipeGen;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 
 import net.createmod.catnip.registry.RegisteredObjectsHelper;
 import net.minecraft.core.HolderLookup.Provider;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
@@ -49,7 +47,7 @@ import net.minecraft.tags.FluidTags;
 import com.simibubi.create.foundation.fluid.FluidIngredient;
 
 @SuppressWarnings("unused")
-public class RailwaysMixingRecipeGen extends ProcessingRecipeGen {
+public class RailwaysMixingRecipeGen extends MixingRecipeGen {
     StyledList<DyedOnlyPalettesRecipeList> LOCOMETAL_DYEING = new StyledList<>(style -> new DyedOnlyPalettesRecipeList(
         color -> createWithDeferredId(
             () -> {
@@ -112,17 +110,7 @@ public class RailwaysMixingRecipeGen extends ProcessingRecipeGen {
         PAINT_GRAY = paintMix$(PalettesColor.GRAY, PalettesColor.BLACK, PalettesColor.WHITE);
 
     public RailwaysMixingRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
-        super((FabricDataOutput) output, registries);
-    }
-
-    @Override
-    protected AllRecipeTypes getRecipeType() {
-        return AllRecipeTypes.MIXING;
-    }
-
-    @Override
-    public String getName() {
-        return "Steam 'n' Rails Mixing Recipes";
+        super(output, registries, Railways.MOD_ID);
     }
 
     private Supplier<ResourceLocation> paintLoc(PalettesColor color) {

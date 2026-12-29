@@ -21,18 +21,12 @@ package com.railwayteam.railways.mixin.client;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import com.simibubi.create.content.trains.track.TrackVisual;
 
-@Mixin(AbstractBlockEntityVisual.class)
+import net.minecraft.core.BlockPos;
+
+@Mixin(value = TrackVisual.class, remap = false)
 public interface AccessorTrackVisual {
     @Accessor("visualPos")
     BlockPos railways$getVisualPos();
-
-    @Accessor("pos")
-    BlockPos railways$getPos();
-
-    @Accessor("blockEntity")
-    BlockEntity railways$getBlockEntity();
 }

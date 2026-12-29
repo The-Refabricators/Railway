@@ -24,7 +24,7 @@ import com.railwayteam.railways.registry.CRFluids;
 import com.railwayteam.railways.registry.CRItems;
 import com.simibubi.create.compat.emi.recipes.SpoutEmiRecipe;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -44,7 +44,7 @@ public class RailwaysEmiPlugin implements EmiPlugin {
 
             String path = "create/filling/railways/empty_paint_pitcher/with/railways/paint/" + color.getSerializedName();
             registry.addRecipe(new SpoutEmiRecipe(
-                new ProcessingRecipeBuilder<>(FillingRecipe::new, ResourceLocation.fromNamespaceAndPath("emi", path))
+                new StandardProcessingRecipe.Builder<>(FillingRecipe::new, ResourceLocation.fromNamespaceAndPath("emi", path))
                     .withItemIngredients(Ingredient.of(CRItems.EMPTY_PAINT_PITCHER))
                     .withFluidIngredients(palettesPaint(color, PaintPitcherItem.FLUID_PER_LEVEL * PaintPitcherItem.MAX_LEVELS))
                     .withSingleItemOutput(CRItems.PAINT_PITCHERS.get(color).asStack())

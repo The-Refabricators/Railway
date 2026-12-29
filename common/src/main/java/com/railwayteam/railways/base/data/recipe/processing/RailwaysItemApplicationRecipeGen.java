@@ -25,15 +25,13 @@ import com.railwayteam.railways.base.data.compat.emi.EmiRecipeDefaultsGen;
 import com.railwayteam.railways.base.data.recipe.EnumRecipeList.PalettesRecipeList;
 import com.railwayteam.railways.base.data.recipe.RailwaysRecipeProvider.Ingredients;
 import com.railwayteam.railways.registry.CRPalettes.Styles;
-import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.foundation.data.recipe.ProcessingRecipeGen;
+import com.simibubi.create.api.data.recipe.ItemApplicationRecipeGen;
 
 import net.minecraft.core.HolderLookup.Provider;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 
-public class RailwaysItemApplicationRecipeGen extends ProcessingRecipeGen {
+public class RailwaysItemApplicationRecipeGen extends ItemApplicationRecipeGen {
     @SuppressWarnings("unused")
     PalettesRecipeList FLYWHEELS = new PalettesRecipeList(color -> createWithDeferredId(
         () -> {
@@ -48,16 +46,6 @@ public class RailwaysItemApplicationRecipeGen extends ProcessingRecipeGen {
     ));
 
     public RailwaysItemApplicationRecipeGen(PackOutput generator, CompletableFuture<Provider> registries) {
-        super((FabricDataOutput) generator, registries);
-    }
-
-    @Override
-    protected AllRecipeTypes getRecipeType() {
-        return AllRecipeTypes.ITEM_APPLICATION;
-    }
-
-    @Override
-    public String getName() {
-        return "Steam 'n' Rails Item Application Recipes";
+        super(generator, registries, Railways.MOD_ID);
     }
 }

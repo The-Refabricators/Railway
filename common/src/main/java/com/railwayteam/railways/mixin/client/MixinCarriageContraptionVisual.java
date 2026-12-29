@@ -18,11 +18,9 @@
 
 package com.railwayteam.railways.mixin.client;
 
-import java.util.function.Consumer;
-
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -42,7 +40,6 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionVisual;
 
 import dev.engine_room.flywheel.api.visual.DynamicVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import net.createmod.catnip.data.Couple;
 import net.minecraft.nbt.CompoundTag;
 
 @Mixin(CarriageContraptionVisual.class)
@@ -51,12 +48,17 @@ public abstract class MixinCarriageContraptionVisual extends ContraptionVisual<C
         super(ctx, entity, partialTick);
     }
 
-    @Shadow
-    @Nullable
-    private Couple<?> bogeys;
+    @Shadow(remap = false)
+    @Final
+    public static int MAX_NUM_BOGEYS;
 
-    @Shadow
-    public abstract void _delete();
+    @Mutable
+    @Shadow(remap = false)
+    @Final
+    private BogeyVisual[] visuals;
+
+    @Shadow(remap = false)
+    private int numBogeys;
 
     @Unique
     private int railways$updateCount = 0;
@@ -79,8 +81,13 @@ public abstract class MixinCarriageContraptionVisual extends ContraptionVisual<C
     @Inject(method = "beginFrame", at = @At("HEAD"), remap = false)
     private void railways$refreshBogeys(DynamicVisual.Context ctx, CallbackInfo ci) {
         if (IUpdateCount.outOfSync(this, (IUpdateCount) this.entity)) {
-            this._delete();
-            this.bogeys = null;
+            for (BogeyVisual visual : visuals) {
+                if (visual != null) {
+                    visual.delete();
+                }
+            }
+            visuals = new BogeyVisual[MAX_NUM_BOGEYS];
+            numBogeys = 0;
             this.railways$fromParent((IUpdateCount) this.entity);
         }
     }

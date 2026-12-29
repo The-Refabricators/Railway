@@ -111,19 +111,19 @@ public abstract class CasingRenderUtils {
         } else {
             ms.pushPose();
             BlockPos tePosition = bc.bePositions.getFirst();
-            SegmentAngles[] segments = bc.getBakedSegments();
+            SegmentAngles segments = bc.getBakedSegments();
 
             TransformStack.of(ms)
                 .nudge((int) tePosition.asLong());
 
             for (int i = 1; i < segments.length; i++) {
                 if (i % 2 == 0) continue;
-                int light = LevelRenderer.getLightColor(level, segments[i].lightPosition.offset(tePosition));
-                Matrix4f pose = copy(segments[i].tieTransform.pose());
+                int light = LevelRenderer.getLightColor(level, segments.lightPosition[i].offset(tePosition));
+                Matrix4f pose = copy(segments.tieTransform[i].pose());
                 pose.translate(new Vector3f(0, (i % 4) * 0.001f, 0));
                 CachedBuffers.partial(texturedPartial, state)
                     .mulPose(pose)
-                    .mulNormal(segments[i].tieTransform.normal())
+                    .mulNormal(segments.tieTransform[i].normal())
                     .translate(0, shiftDown, 0)
                     .scale(1.02f)
                     .light(light)
@@ -133,7 +133,7 @@ public abstract class CasingRenderUtils {
                 if (trackType == WIDE_GAUGE) {
                     for (boolean first : Iterate.trueAndFalse) {
                         for (boolean inner : Iterate.trueAndFalse) {
-                            Pose transform = segments[i].railTransforms.get(first);
+                            Pose transform = segments.railTransforms[i].get(first);
                             Matrix4f pose2 = copy(transform.pose());
                             pose2.translate(new Vector3f(0, (i % 4) * 0.001f, 0));
                             CachedBuffers.partial(texturedPartial, state)
@@ -146,7 +146,7 @@ public abstract class CasingRenderUtils {
                     }
                 } else {
                     for (boolean first : Iterate.trueAndFalse) {
-                        Pose transform = segments[i].railTransforms.get(first);
+                        Pose transform = segments.railTransforms[i].get(first);
                         Matrix4f pose2 = copy(transform.pose());
                         pose2.translate(new Vector3f(0, (i % 4) * 0.001f, 0));
                         CachedBuffers.partial(texturedPartial, state)
@@ -196,14 +196,12 @@ public abstract class CasingRenderUtils {
         PartialModel texturedPartial = reTexture(baseModel, casingBlock);
         SimpleModel model = flywheelModels.computeIfAbsent(texturedPartial, partial ->
             new BakedModelBuilder(partial.get())
-                .materialFunc((renderType, shaded) -> {
-                    var material = ModelUtil.getMaterial(RenderType.cutoutMipped(), shaded);
-                    if (material == null) return null;
-                    return SimpleMaterial.builderOf(material)
+                .materialFunc((renderType, shaded, ao) ->
+                    SimpleMaterial.builderOf(ModelUtil.getMaterial(RenderType.cutoutMipped(), shaded, ao))
                         .light(LightShaders.FLAT)
                         .cardinalLightingMode(shaded ? CardinalLightingMode.CHUNK : CardinalLightingMode.OFF)
-                        .build();
-                })
+                        .build()
+                )
                 .build()
         );
         return instancerProvider.instancer(InstanceTypes.TRANSFORMED, model)

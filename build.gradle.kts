@@ -62,6 +62,27 @@ if (includeDevCommands) {
 extra["gitHash"] = gitHash
 extra["includeDevCommands"] = includeDevCommands
 
+val createJarFile: File? = run {
+    val explicitPath = (findProperty("createJar") as? String)?.takeIf { it.isNotBlank() }
+        ?: System.getenv("CREATE_JAR")?.takeIf { it.isNotBlank() }
+    if (explicitPath != null) {
+        val file = rootProject.file(explicitPath)
+        if (!file.isFile) {
+            throw GradleException("Configured createJar does not exist: ${file.absolutePath}")
+        }
+        file
+    } else {
+        val siblingJar = rootProject.file(
+            "../create-refabricated/build/libs/create-fabric-${"minecraft_version"()}-${"create_fabric_version"()}.jar"
+        )
+        siblingJar.takeIf { it.isFile }
+    }
+}
+extra["createJarFile"] = createJarFile
+if (createJarFile != null) {
+    println("Using local Create Refabricated jar: ${createJarFile.absolutePath}")
+}
+
 architectury {
     minecraft = "minecraft_version"()
 }

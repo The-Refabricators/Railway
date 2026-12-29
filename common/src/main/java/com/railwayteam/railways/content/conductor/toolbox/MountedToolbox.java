@@ -47,7 +47,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MountedToolbox extends ToolboxBlockEntity {
@@ -147,12 +146,7 @@ public class MountedToolbox extends ToolboxBlockEntity {
 
     public ItemStack getCloneItemStackForRemoval() {
         ItemStack stack = getDisplayStack();
-        var inventory = ((AccessorToolboxBlockEntity) this).getInventory();
-        net.minecraft.core.NonNullList<ItemStack> stacks = net.minecraft.core.NonNullList.create();
-        for (int i = 0; i < inventory.getSlotCount(); i++) {
-            stacks.add(inventory.getStackInSlot(i));
-        }
-        stack.set(AllDataComponents.TOOLBOX_INVENTORY, ItemContainerContents.fromItems(stacks));
+        stack.set(AllDataComponents.TOOLBOX_INVENTORY, ((AccessorToolboxBlockEntity) this).getInventory());
         stack.set(AllDataComponents.TOOLBOX_UUID, getUniqueId());
         return stack;
     }

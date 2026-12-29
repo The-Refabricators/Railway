@@ -5,15 +5,16 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "Steam_Rails-fabric-refmap.json",
   "client": [
+    "AllKeysMixin",
     "client.CopycatModelMixin",
     "client.LevelRendererMixin",
     "client.PortingLibModelsMixin",
     "client.PortingLibObjLoaderMixin",
     "client.TrackBlockOutlineMixin",
-    "client.TrainHUDMixin"
+    "client.TrainHUDMixin",
+    "self.ClientResourceReloadListenerMixin"
   ],
   "mixins": [
-    "AllKeysMixin",
     "ContainerLevelAccessMixin",
     "DetectorRailBlockMixin",
     "EnderManMixin",
@@ -22,7 +23,6 @@
     "RegistrateBlockLootTablesMixin",
     "TrainMixin",
     "TrainRelocationPacketMixin",
-    "self.ClientResourceReloadListenerMixin",
     "self.LiquidFuelManagerReloadListenerMixin"
   ],
   "injectors": {

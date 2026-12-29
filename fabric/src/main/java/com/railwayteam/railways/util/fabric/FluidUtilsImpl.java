@@ -20,7 +20,9 @@ package com.railwayteam.railways.util.fabric;
 
 import com.railwayteam.railways.annotation.multiloader.ImplClass;
 import com.railwayteam.railways.content.fuel.tank.FuelTankBlockEntity;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
 import com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -53,7 +55,11 @@ public class FluidUtilsImpl {
         return fluid;
     }
 
-    public static void addFluidOutput(ProcessingRecipeBuilder<?> b, Fluid fluid, long amount, @Nullable DataComponentPatch patch) {
+    public static <
+        P extends ProcessingRecipeParams,
+        R extends ProcessingRecipe<?, P>,
+        B extends ProcessingRecipeBuilder<P, R, B>
+        > void addFluidOutput(B b, Fluid fluid, long amount, @Nullable DataComponentPatch patch) {
         b.withFluidOutputs(new FluidStack(BuiltInRegistries.FLUID.wrapAsHolder(fluid), amount,
             patch == null ? DataComponentPatch.EMPTY : patch));
     }

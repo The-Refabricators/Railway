@@ -36,35 +36,44 @@ import com.simibubi.create.content.trains.entity.TrainRelocationPacket;
 import com.simibubi.create.content.trains.track.BezierTrackPointLocation;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 // earlier priority to bypass OPAC protections, which freak out about there being no entity associated with the relocation
 @Mixin(value = TrainRelocationPacket.class, priority = 500)
 public class TrainRelocationPacketMixin {
-    @Shadow
+    @Shadow(remap = false)
     UUID trainId;
 
-    @Shadow
+    @Shadow(remap = false)
     BlockPos pos;
 
-    @Shadow
+    @Shadow(remap = false)
     private BezierTrackPointLocation hoveredBezier;
 
-    @Shadow
+    @Shadow(remap = false)
     private boolean direction;
 
-    @Shadow
+    @Shadow(remap = false)
     Vec3 lookAngle;
 
-    @WrapOperation(method = "handle", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z"))
-    private boolean unrestrictRange(Vec3 instance, Position pos, double distance, Operation<Boolean> original,
-                                    @Local(name = "sender") ServerPlayer sender) {
+    @WrapOperation(method = "handle", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;canInteractWithBlock(Lnet/minecraft/core/BlockPos;D)Z"))
+    private boolean unrestrictRange1(ServerPlayer instance, BlockPos pos, double distance, Operation<Boolean> original,
+                                     @Local(name = "sender") ServerPlayer sender) {
         if (sender.isCreative() && CRConfigs.server().unlimitedCreativeRelocation.get())
             return true;
 
         return original.call(instance, pos, distance);
+    }
+
+    @WrapOperation(method = "handle", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;canInteractWithEntity(Lnet/minecraft/world/entity/Entity;D)Z"))
+    private boolean unrestrictRange2(ServerPlayer instance, Entity entity, double distance, Operation<Boolean> original,
+                                     @Local(name = "sender") ServerPlayer sender) {
+        if (sender.isCreative() && CRConfigs.server().unlimitedCreativeRelocation.get())
+            return true;
+
+        return original.call(instance, entity, distance);
     }
 
     @Inject(method = "handle", at = @At("HEAD"), cancellable = true, remap = false)

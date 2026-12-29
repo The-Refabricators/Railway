@@ -37,13 +37,26 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}")
 
     // Create Refabricated and its dependencies
-    modImplementation("com.simibubi.create:create-fabric-${"minecraft_version"()}:${"create_fabric_version"()}")
+    val createJarFile = rootProject.extra["createJarFile"] as File?
+    if (createJarFile != null) {
+        modImplementation(files(createJarFile))
+    } else {
+        modImplementation("com.simibubi.create:create-fabric-${"minecraft_version"()}:${"create_fabric_version"()}")
+    }
     modImplementation("net.createmod.ponder:Ponder-Fabric-${"minecraft_version"()}:${"ponder_version"()}")
+    modImplementation("dev.engine-room.flywheel:flywheel-fabric-${"minecraft_version"()}:${"flywheel_version"()}")
+    modImplementation("com.tterrag.registrate_fabric:Registrate:${"registrate_version"()}")
+    modImplementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${"forge_config_api_port_version"()}")
+    implementation("com.electronwill.night-config:core:${"night_config_version"()}")
+    implementation("com.electronwill.night-config:toml:${"night_config_version"()}")
 
     listOf(
         "accessors",
+        "asm",
+        "attributes",
         "base",
         "blocks",
+        "brewing",
         "client_events",
         "common",
         "conditions",
