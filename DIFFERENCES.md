@@ -14,10 +14,11 @@ worlds and datapacks are the supported use case.
   `create`, version `6.0.0.0+mc1.21.1`, based on upstream Create 6.0.10 with Flywheel 1.0.6 and
   Ponder 1.0.69). Porting Lib modules, Ponder, Flywheel, Registrate and Forge Config API Port are
   supplied by Create Refabricated at runtime.
-- **Mod metadata:** `fabric.mod.json` replaces `META-INF/neoforge.mods.toml`. The mod id remains
-  `railways`; block, item, fluid, entity, recipe, advancement and config ids are unchanged.
-  MixinExtras and Fabric ASM are embedded in the jar; Porting Lib, Ponder, Flywheel and the other
-  Create Refabricated libraries are not duplicated in this jar.
+- **Mod metadata:** `fabric.mod.json` replaces `META-INF/neoforge.mods.toml`. The mod uses a
+  four-part version (`1.8.2.0+fabric-mc1.21.1`), where the trailing `.0` is reserved for Fabric
+  port revisions. The mod id remains `railways`; block, item, fluid, entity, recipe, advancement
+  and config ids are unchanged. MixinExtras and Fabric ASM are embedded in the jar; Porting Lib,
+  Ponder, Flywheel and the other Create Refabricated libraries are not duplicated in this jar.
 - **Build dependency resolution:** Gradle resolves Create Refabricated from `-PcreateJar=...` /
   `CREATE_JAR`, a sibling `../create-refabricated/build/libs/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar`
   checkout, or Maven Local / GitHub Packages (`https://maven.pkg.github.com/The-Refabricators/Create`).
@@ -26,10 +27,10 @@ worlds and datapacks are the supported use case.
   against it, and run `./scripts/run_server_smoke.sh`.
 - **Mappings and build:** Official Mojang mappings with Parchment `2024.11.17`, Loom/Architectury
   injection and access-widener injection. The build output is written under `fabric/build/libs/`
-  (for example `Steam_Rails-1.8.2+fabric-mc1.21.1-local.jar` locally).
+  (for example `Steam_Rails-1.8.2.0+fabric-mc1.21.1-local.jar` locally).
 - **Publishing:** Upstream Maven, Modrinth and CurseForge publishing configuration was removed for
   the fork. GitHub releases are published from `.github/workflows/release.yml` using the tag
-  convention `v1.21.1-<mod version>` (for example `v1.21.1-1.8.2`) and attach the Fabric jar built
+  convention `v1.21.1-<mod version>` (for example `v1.21.1-1.8.2.0`) and attach the Fabric jar built
   with `RELEASE_BUILD=true`; `.github/modrinth/fields.md` remains the template for a future Modrinth
   page.
 

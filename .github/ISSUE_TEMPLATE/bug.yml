@@ -37,6 +37,6 @@ body:
   - type: input
     attributes:
       label: Steam 'n' Rails Refabricated version
-      description: For example `1.8.2+fabric-mc1.21.1`.
+      description: For example `1.8.2.0+fabric-mc1.21.1`.
     validations:
       required: true

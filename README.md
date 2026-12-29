@@ -29,7 +29,7 @@ unchanged from upstream.
 
 1. Install **Minecraft 1.21.1**, **Fabric Loader 0.16.10+**, **Java 21**, **Fabric API 0.116.1+** and
    **Create Refabricated 6.0.0.0**.
-2. Download `Steam_Rails-1.8.2+fabric-mc1.21.1.jar` from the
+2. Download `Steam_Rails-1.8.2.0+fabric-mc1.21.1.jar` from the
    [releases page](https://github.com/The-Refabricators/Railway/releases) (or build it from source)
    and put it in your `mods` folder.
 3. That is enough to run the mod. MixinExtras and Fabric ASM are bundled inside the jar; Create
@@ -98,9 +98,9 @@ the built jar via `-PcreateJar=...`, verifies the packaged Railway jar, and runs
 ```
 
 The local development jar is written to
-`fabric/build/libs/Steam_Rails-1.8.2+fabric-mc1.21.1-local.jar`; release builds (`RELEASE_BUILD=true`)
-produce `fabric/build/libs/Steam_Rails-1.8.2+fabric-mc1.21.1.jar`, which is attached to GitHub
-release `v1.21.1-1.8.2`. The jar contains the common and Fabric code, resources, access wideners,
+`fabric/build/libs/Steam_Rails-1.8.2.0+fabric-mc1.21.1-local.jar`; release builds (`RELEASE_BUILD=true`)
+produce `fabric/build/libs/Steam_Rails-1.8.2.0+fabric-mc1.21.1.jar`, which is attached to GitHub
+release `v1.21.1-1.8.2.0`. The jar contains the common and Fabric code, resources, access wideners,
 mixins and bundled MixinExtras/Fabric ASM.
 
 Other useful Gradle tasks:

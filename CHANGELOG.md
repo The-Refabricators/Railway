@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.21.1-1.8.2
+## 1.21.1-1.8.2.0
 
 - Ported Create: Steam 'n' Rails 1.8.2 from NeoForge/Create 6.0.10 to Fabric 1.21.1 against Create Refabricated 6.0.0.0
 - Replaced the NeoForge module with the Fabric module and kept the shared Architectury `common` sources
@@ -17,6 +17,7 @@
 - Updated code, recipe generators and mixins to match Create Refabricated's Create 6.0.10 update (Flywheel 1.0.6, Ponder 1.0.69, `Affine`-based `prepareTrackOverlay`, `SegmentAngles`, `TrackVisual`, `CarriageContraptionVisual`, `TrainRelocator`/`TrainRelocationPacket`, `CarriageContraptionEntity.canInteractWithBlock`, and restored `MixinSignalVisual`/`MixinTrackObserverVisual`)
 - Moved client-only `AllKeysMixin` and `self.ClientResourceReloadListenerMixin` to the client mixin list in `railways.mixins.json` so dedicated-server mixin audits pass cleanly
 - Updated Gradle dependency resolution (`-PcreateJar`, sibling checkout or Maven/GitHub Packages) and GitHub Actions Build/Release workflows to build and cache `The-Refabricators/Create` and run `scripts/run_server_smoke.sh` with a full Mixin audit
+- Added a fourth version component reserved for Fabric port revisions (`1.8.2.0+fabric-mc1.21.1`)
 
 ## Upstream history
 
