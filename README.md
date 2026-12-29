@@ -84,13 +84,22 @@ They use the same Forge Config API Port TOML keys and defaults as upstream.
 
 ## Building from source
 
-Requires JDK 21 and the Create Refabricated `6.0.0.0+mc1.21.1` artifact
-(`com.simibubi.create:create-fabric-1.21.1:6.0.0.0+mc1.21.1`) installed in Maven Local. If Create
-Refabricated is published to GitHub Packages, set `GITHUB_TOKEN` and `GITHUB_ACTOR` and Gradle will
-also resolve it from `https://maven.pkg.github.com/The-Refabricators/Create`.
+Requires JDK 21 and a Create Refabricated `6.0.0.0+mc1.21.1` (Create 6.0.10-based) jar. Gradle
+resolves Create in the following order:
+
+1. `-PcreateJar=/path/to/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar` (or `CREATE_JAR` env var),
+2. a sibling checkout at `../create-refabricated/build/libs/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar`,
+3. Maven Local / GitHub Packages (`com.simibubi.create:create-fabric-1.21.1:6.0.0.0+mc1.21.1` when
+   `GITHUB_TOKEN` and `GITHUB_ACTOR` are set).
+
+In GitHub Actions (`.github/workflows/build.yml` and `.github/workflows/release.yml`), CI checks out
+and builds `The-Refabricators/Create` (`port/fabric/1.21.1`, cached by Create commit SHA), passes
+the built jar via `-PcreateJar=...`, verifies the packaged Railway jar, and runs
+`./scripts/run_server_smoke.sh` (production dedicated server boot with `-Drailways.force_mixin_audit=true`).
 
 ```bash
 ./gradlew :fabric:build
+./scripts/run_server_smoke.sh
 ```
 
 The local development jar is written to

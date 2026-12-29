@@ -10,20 +10,20 @@ worlds and datapacks are the supported use case.
   Minecraft 1.21.1 and Java 21. The shared Architectury `common` module and the `fabric` module are
   built; the inactive upstream NeoForge module and its build configuration were removed from the
   repository.
-- **Target dependency:** This port targets **Create Refabricated 6.0.0.0** (`com.simibubi.create`,
-  mod id `create`, version `6.0.0.0+mc1.21.1`), not Create 6.0.10 for NeoForge. Upstream 1.8.2 was
-  written against 6.0.10 APIs; the differences are adapted throughout `common` and `fabric` (see
-  below). Porting Lib modules, Ponder, Flywheel, Registrate and Forge Config API Port are supplied
-  transitively by Create Refabricated.
+- **Target dependency:** This port targets **Create Refabricated** (`com.simibubi.create`, mod id
+  `create`, version `6.0.0.0+mc1.21.1`, based on upstream Create 6.0.10 with Flywheel 1.0.6 and
+  Ponder 1.0.69). Porting Lib modules, Ponder, Flywheel, Registrate and Forge Config API Port are
+  supplied by Create Refabricated at runtime.
 - **Mod metadata:** `fabric.mod.json` replaces `META-INF/neoforge.mods.toml`. The mod id remains
   `railways`; block, item, fluid, entity, recipe, advancement and config ids are unchanged.
   MixinExtras and Fabric ASM are embedded in the jar; Porting Lib, Ponder, Flywheel and the other
   Create Refabricated libraries are not duplicated in this jar.
-- **Build dependency resolution:** Create Refabricated 6.0.0.0 is read from Maven Local in this
-  working tree. `build.gradle.kts` also supports GitHub Packages
-  (`https://maven.pkg.github.com/The-Refabricators/Create`) when `GITHUB_TOKEN` is set
-  (`GITHUB_ACTOR` selects the username). Publishing Create Refabricated to a shared Maven/GitHub
-  Packages location is still a coordination decision for the fork.
+- **Build dependency resolution:** Gradle resolves Create Refabricated from `-PcreateJar=...` /
+  `CREATE_JAR`, a sibling `../create-refabricated/build/libs/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar`
+  checkout, or Maven Local / GitHub Packages (`https://maven.pkg.github.com/The-Refabricators/Create`).
+  GitHub Actions (`.github/workflows/build.yml` and `.github/workflows/release.yml`) check out and
+  build `The-Refabricators/Create` (`port/fabric/1.21.1`, cached by commit SHA), build Railway
+  against it, and run `./scripts/run_server_smoke.sh`.
 - **Mappings and build:** Official Mojang mappings with Parchment `2024.11.17`, Loom/Architectury
   injection and access-widener injection. The build output is written under `fabric/build/libs/`
   (for example `Steam_Rails-1.8.2+fabric-mc1.21.1-local.jar` locally).
@@ -33,47 +33,40 @@ worlds and datapacks are the supported use case.
   with `RELEASE_BUILD=true`; `.github/modrinth/fields.md` remains the template for a future Modrinth
   page.
 
-## Create Refabricated 6.0.0.0 API adaptations
+## Create Refabricated API adaptations
 
-- **Baked track segments and monorail rendering:** Create 6.0.0.0 caches `SegmentAngles` per segment
-  in `BezierConnection.getBakedSegments()` rather than exposing the 6.0.10 constructor/array layout.
-  `MixinSegmentAngles` was rewritten to mix into `BezierConnection.getBakedSegments()`: it scales
-  the rail width constant for wide/narrow gauges and generates cached monorail beam/cap transforms
-  when the material is monorail. Flywheel `TrackVisual`, track casings and fallback
-  `TrackRenderer` rendering all consume the adapted baked segments.
-- **Flywheel visuals:** Accessors and mixins were moved to the Create 6.0.0.0 Flywheel visual
-  classes (for example `AbstractBlockEntityVisual` for `TrackVisual`). The carriage contraption
-  visual mixin was rewritten for Create 6.0.0.0's `CarriageContraptionVisual` and `BogeyVisual`
-  update flow, and was re-enabled in the common mixin configuration.
-- **Packets:** Create 6.0.0.0 uses Catnip's payload registry for custom packets. The old multiloader
-  `PacketSetImpl`/`PlayerSelectionImpl` and the old `CreateCodecsMixin`/`FluidHelperMixin` are gone.
-  Railway's packets register through `CatnipPacketRegistry`; `TrainRelocationPacketMixin` and
-  `TrainRelocator` mixins were updated to the Create 6.0.0.0 packet record and
+- **Create 6.0.10 API alignment:** Create Refabricated `6.0.0.0+mc1.21.1` incorporates upstream
+  Create 6.0.10 (Flywheel 1.0.6, Ponder 1.0.69), so upstream Steam 'n' Rails 1.8.2's 6.0.10 API
+  usage is preserved directly — including `ITrackBlock.prepareTrackOverlay(Affine<Self>, ...)`,
+  `BezierConnection.SegmentAngles`, `TrackVisual`, `CarriageContraptionVisual`, `SignalVisual` /
+  `TrackObserverVisual` phantom overlay refresh mixins, `SpecialModels`, `TrainRelocator` /
+  `TrainRelocationPacket` / `CarriageContraptionEntity` interaction checks, `ClientContraption`
+  block-entity lookup, and Create's `com.simibubi.create.api.data.recipe.*` providers.
+- **Packets:** Create Refabricated uses Catnip's payload registry for custom packets. The old
+  multiloader `PacketSetImpl`/`PlayerSelectionImpl` and the old `CreateCodecsMixin`/`FluidHelperMixin`
+  are gone. Railway's packets register through `CatnipPacketRegistry`; `TrainRelocationPacketMixin`
+  and `TrainRelocator` mixins target the Create 6.0.10 packet record and
   `ServerboundPacketPayload.handle(ServerPlayer)` API.
-- **Fluids and components:** Create 6.0.0.0 stores fluid data in Fabric `FluidVariant`/component
+- **Fluids and components:** Create Refabricated stores fluid data in Fabric `FluidVariant`/component
   form and provides `com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack` with a
   component-aware codec. Paint color is stored in the `railways:paint_color` data component, and
   fuel tank/mounted storage uses Fabric's transfer storage views. The removed `FluidHelperMixin`
   targeted a `FluidHelper.deserializeFluidStack` method that no longer exists; the removed
-  `CreateCodecsMixin` worked around an older Create Fabric fluid-NBT bug that the 6.0.0.0 codec no
-  longer has.
-- **Removed obsolete mixins/classes:** The following upstream classes targeted APIs that are absent
-  or replaced in Create 6.0.0.0 and were removed:
-  - `MixinSignalVisual` and `MixinTrackObserverVisual`: Create 6.0.0.0 does not contain the
-    `SignalVisual`/`TrackObserverVisual` classes from 6.0.10. Phantom tracks still render, but the
-    upstream hook that refreshed signal/observer overlays when phantom visibility toggles is not
-    present.
-  - `CreateCodecsMixin`, `FluidHelperMixin`: replaced by Create 6.0.0.0's component-aware fluid
+  `CreateCodecsMixin` worked around an older Create Fabric fluid-NBT bug that the component-aware
+  codec no longer has.
+- **Removed obsolete mixins/classes:** The following upstream classes were removed or replaced for
+  the Fabric port:
+  - `CreateCodecsMixin`, `FluidHelperMixin`: replaced by Create Refabricated's component-aware fluid
     codec and Catnip/component fluid handling.
   - `MixinLootDataManager`: `net.minecraft.world.level.storage.loot.LootDataManager` is not present
-    in this Minecraft/Create stack; optional-mod compatibility loot is instead excluded with
+    in Minecraft 1.21.1; optional-mod compatibility loot is instead excluded with
     `fabric:all_mods_loaded`.
-  - `BoilerBlockMixin`: Create 6.0.0.0 no longer has `ReducedDestroyEffects`; boiler blocks no longer
-    get the reduced destroy-particle effect (cosmetic).
+  - `BoilerBlockMixin`: Create Refabricated no longer has `ReducedDestroyEffects`; boiler blocks no
+    longer get the reduced destroy-particle effect (cosmetic).
   - `PacketSetImpl`, `PlayerSelectionImpl`, `MultiloaderFluidStackImpl`: replaced by Create
     Refabricated's Catnip networking and Fabric/Create fluid types.
   - `RailwaysMechanicalCraftingRecipeGenImpl` and `BoilerBlockPlacementHelperImpl`: consolidated or
-    removed where Create 6.0.0.0 provides the corresponding hook/API directly.
+    removed where Create Refabricated provides the corresponding hook/API directly.
 - **Advancement triggers:** Custom Railway advancement triggers are registered from the Fabric init
   path via `ModSetupLate.registerAdvancements()` so generated `railways:*_builtin` advancement
   criteria resolve.

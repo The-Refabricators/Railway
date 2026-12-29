@@ -14,6 +14,9 @@
 - Verified compilation, data generation, dev server startup, client startup/resource reload, production jar packaging and a clean production-jar dedicated server boot alongside Create Refabricated 6.0.0.0 during the port
 - Removed the inactive NeoForge module, upstream design scratch assets, Crowdin/localization workflow and dead upstream publishing configuration; aligned the repository branch and GitHub release conventions with the other Refabricated ports
 - Updated README, differences documentation, issue templates, Gradle wrapper validation workflow and GitHub release metadata for the Fabric 1.21.1 port
+- Updated code, recipe generators and mixins to match Create Refabricated's Create 6.0.10 update (Flywheel 1.0.6, Ponder 1.0.69, `Affine`-based `prepareTrackOverlay`, `SegmentAngles`, `TrackVisual`, `CarriageContraptionVisual`, `TrainRelocator`/`TrainRelocationPacket`, `CarriageContraptionEntity.canInteractWithBlock`, and restored `MixinSignalVisual`/`MixinTrackObserverVisual`)
+- Moved client-only `AllKeysMixin` and `self.ClientResourceReloadListenerMixin` to the client mixin list in `railways.mixins.json` so dedicated-server mixin audits pass cleanly
+- Updated Gradle dependency resolution (`-PcreateJar`, sibling checkout or Maven/GitHub Packages) and GitHub Actions Build/Release workflows to build and cache `The-Refabricators/Create` and run `scripts/run_server_smoke.sh` with a full Mixin audit
 
 ## Upstream history
 

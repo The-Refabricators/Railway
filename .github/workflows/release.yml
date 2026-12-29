@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  packages: read
 
 jobs:
   release:
@@ -21,6 +20,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Checkout Create Refabricated
+        uses: actions/checkout@v4
+        with:
+          repository: The-Refabricators/Create
+          ref: port/fabric/1.21.1
+          path: _deps/create
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -30,12 +36,33 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Resolve Create commit SHA
+        id: create-sha
+        run: echo "sha=$(git -C _deps/create rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Create Refabricated jar
+        id: create-jar-cache
+        uses: actions/cache@v4
+        with:
+          path: _deps/create/build/libs
+          key: create-fabric-jar-${{ runner.os }}-${{ steps.create-sha.outputs.sha }}
+
+      - name: Build Create Refabricated
+        if: steps.create-jar-cache.outputs.cache-hit != 'true'
+        working-directory: _deps/create
+        run: ./gradlew remapJar --console=plain
+
       - name: Build
         env:
           RELEASE_BUILD: "true"
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-        run: ./gradlew :fabric:build --console=plain
+        run: |
+          set -euo pipefail
+          create_jar=$(find _deps/create/build/libs -maxdepth 1 -name 'create-fabric-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)
+          if [ -z "$create_jar" ]; then
+            echo "No built Create Refabricated jar found"
+            exit 1
+          fi
+          ./gradlew :fabric:build -PcreateJar="$PWD/$create_jar" --console=plain
 
       - name: Verify built mod jar
         run: |
@@ -46,7 +73,15 @@ jobs:
             exit 1
           fi
           echo "$jar"
+          unzip -t "$jar" >/dev/null
           unzip -l "$jar" | grep -q 'fabric.mod.json'
+          unzip -l "$jar" | grep -q 'Steam_Rails-common-refmap.json'
+
+      - name: Run production server smoke test and Mixin audit
+        run: |
+          set -euo pipefail
+          create_jar=$(find _deps/create/build/libs -maxdepth 1 -name 'create-fabric-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)
+          ./scripts/run_server_smoke.sh "$PWD/$create_jar"
 
       - name: Publish GitHub release
         env:
