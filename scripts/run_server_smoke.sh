@@ -10,10 +10,13 @@ CREATE_JAR="${1:-${CREATE_JAR:-}}"
 if [ -z "$CREATE_JAR" ]; then
   mc_ver=$(sed -n 's/^minecraft_version *= *//p' gradle.properties | tr -d '[:space:]')
   create_ver=$(sed -n 's/^create_fabric_version *= *//p' gradle.properties | tr -d '[:space:]')
-  sibling="$ROOT/../create-refabricated/build/libs/create-fabric-${mc_ver}-${create_ver}.jar"
-  if [ -f "$sibling" ]; then
-    CREATE_JAR="$sibling"
-  fi
+  for dir in create create-refabricated; do
+    sibling="$ROOT/../$dir/build/libs/create-fabric-${mc_ver}-${create_ver}.jar"
+    if [ -f "$sibling" ]; then
+      CREATE_JAR="$sibling"
+      break
+    fi
+  done
 fi
 
 if [ -z "$CREATE_JAR" ] || [ ! -f "$CREATE_JAR" ]; then

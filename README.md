@@ -10,7 +10,7 @@
 
 **Create: Steam 'n' Rails Refabricated** is an unofficial Fabric 1.21.1 port of
 [Create: Steam 'n' Rails](https://github.com/Layers-of-Railways/Railway) 1.8.2 for
-[Create Refabricated](https://github.com/The-Refabricators/Create) 6.0.0.0. It extends Create's
+[Create Refabricated](https://github.com/The-Refabricators/Create) 6.0.10.0. It extends Create's
 train and steam systems with custom track gauges and materials, monorails, semaphores, conductors,
 custom bogeys, palettes and paint, fuel tanks, smokestacks and more.
 
@@ -20,7 +20,7 @@ Steam 'n' Rails expands Create's railway and steam systems. Refabricated keeps t
 set — custom tracks (wide gauge, narrow gauge, monorail, phantom tracks and compatibility wood
 tracks), semaphores, conductors and spy possession, the bogey menu and custom bogeys, track casings,
 palettes and paint, fuel tanks, smokestacks, train utilities, recipes, advancements and loot tables —
-and runs it on Fabric API against Create Refabricated 6.0.0.0.
+and runs it on Fabric API against Create Refabricated 6.0.10.0.
 
 The mod id remains `railways`, and all block, item, fluid, entity, recipe and advancement ids are
 unchanged from upstream.
@@ -28,7 +28,7 @@ unchanged from upstream.
 ## How do I use it?
 
 1. Install **Minecraft 1.21.1**, **Fabric Loader 0.16.10+**, **Java 21**, **Fabric API 0.116.1+** and
-   **Create Refabricated 6.0.0.0**.
+   **Create Refabricated 6.0.10.0**.
 2. Download `Steam_Rails-1.8.2.0+fabric-mc1.21.1.jar` from the
    [releases page](https://github.com/The-Refabricators/Railway/releases) (or build it from source)
    and put it in your `mods` folder.
@@ -44,7 +44,7 @@ unchanged from upstream.
 | 1.21.1 | ✅ | not tested |
 
 Required mods: [Fabric API](https://modrinth.com/mod/fabric-api) `0.116.1+` and
-[Create Refabricated](https://github.com/The-Refabricators/Create) `6.0.0.0`. Fresh Fabric worlds
+[Create Refabricated](https://github.com/The-Refabricators/Create) `6.0.10.0`. Fresh Fabric worlds
 and datapacks are supported; see [DIFFERENCES.md](DIFFERENCES.md) for port details and known
 limitations.
 
@@ -79,12 +79,13 @@ They use the same Forge Config API Port TOML keys and defaults as upstream.
 
 ## Building from source
 
-Requires JDK 21 and a Create Refabricated `6.0.0.0+mc1.21.1` (Create 6.0.10-based) jar. Gradle
+Requires JDK 21 and a Create Refabricated `6.0.10.0+mc1.21.1` jar. Gradle
 resolves Create in the following order:
 
-1. `-PcreateJar=/path/to/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar` (or `CREATE_JAR` env var),
-2. a sibling checkout at `../create-refabricated/build/libs/create-fabric-1.21.1-6.0.0.0+mc1.21.1.jar`,
-3. Maven Local / GitHub Packages (`com.simibubi.create:create-fabric-1.21.1:6.0.0.0+mc1.21.1` when
+1. `-PcreateJar=/path/to/create-fabric-1.21.1-6.0.10.0+mc1.21.1.jar` (or `CREATE_JAR` env var),
+2. a sibling checkout at `../create/build/libs/create-fabric-1.21.1-6.0.10.0+mc1.21.1.jar` (or
+   `../create-refabricated/build/libs/create-fabric-1.21.1-6.0.10.0+mc1.21.1.jar`),
+3. Maven Local / GitHub Packages (`com.simibubi.create:create-fabric-1.21.1:6.0.10.0+mc1.21.1` when
    `GITHUB_TOKEN` and `GITHUB_ACTOR` are set).
 
 In GitHub Actions (`.github/workflows/build.yml` and `.github/workflows/release.yml`), CI checks out
@@ -150,7 +151,7 @@ Development verification commands used for this port:
 
 The verified result of the port is:
 
-- common and Fabric sources compile against Create Refabricated 6.0.0.0 and Fabric API 0.116.1;
+- common and Fabric sources compile against Create Refabricated 6.0.10.0 and Fabric API 0.116.1;
 - `runDatagen` completes and regenerates 2865 recipe files and 1445 loot-table files with Fabric
   conditions (285 recipe files and 285 block loot tables, 570 generated files total, carry
   `fabric:load_conditions`, and no `neoforge` references remain in generated resources);
@@ -160,7 +161,7 @@ The verified result of the port is:
   rewritten client mixins (track overlays, monorail segment baking, carriage bogey visuals and train
   relocation) load cleanly;
 - `:fabric:build` produces the remapped Fabric mod jar, and that production jar boots a clean Fabric
-  dedicated server alongside Create Refabricated 6.0.0.0 and Fabric API 0.116.1 to `Done` with no
+  dedicated server alongside Create Refabricated 6.0.10.0 and Fabric API 0.116.1 to `Done` with no
   Railway mixin application errors.
 
 Railway does not currently have an automated GameTest suite; manual in-game verification of

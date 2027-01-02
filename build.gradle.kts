@@ -72,10 +72,13 @@ val createJarFile: File? = run {
         }
         file
     } else {
-        val siblingJar = rootProject.file(
-            "../create-refabricated/build/libs/create-fabric-${"minecraft_version"()}-${"create_fabric_version"()}.jar"
-        )
-        siblingJar.takeIf { it.isFile }
+        listOf("../create", "../create-refabricated")
+            .map { dir ->
+                rootProject.file(
+                    "$dir/build/libs/create-fabric-${"minecraft_version"()}-${"create_fabric_version"()}.jar"
+                )
+            }
+            .firstOrNull { it.isFile }
     }
 }
 extra["createJarFile"] = createJarFile

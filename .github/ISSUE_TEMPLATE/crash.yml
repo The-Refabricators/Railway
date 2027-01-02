@@ -20,7 +20,7 @@ body:
   - type: input
     attributes:
       label: Create Refabricated version
-      description: For example `6.0.0.0+mc1.21.1`.
+      description: For example `6.0.10.0+mc1.21.1`.
     validations:
       required: true
 
